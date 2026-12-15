@@ -12,6 +12,8 @@ python3 -m http.server 4173 --bind 0.0.0.0
 
 Open `http://localhost:4173` and resize the browser to view the desktop and mobile layouts.
 
+The catalogue admin dashboard is available at `http://localhost:4173/admin/`. See [`admin/README.md`](admin/README.md) for its screens, demo data and Supabase integration notes.
+
 ## Brand assets
 
 - `assets/brand/rafna-investments-logo.png` — official full RAFNA INVESTMENTS logo from the supplied upload.
