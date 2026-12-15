@@ -14,6 +14,8 @@ Open `http://localhost:4173` and resize the browser to view the desktop and mobi
 
 The catalogue admin dashboard is available at `http://localhost:4173/admin/`. See [`admin/README.md`](admin/README.md) for its screens, demo data and Supabase integration notes.
 
+A discreet **Admin** shield link in the public footer opens the dashboard, and the dashboard sidebar includes a **View website** link back to the homepage. These are navigation links only; protect `/admin/` with Supabase Auth in production.
+
 ## Brand assets
 
 - `assets/brand/rafna-investments-logo.png` — official full RAFNA INVESTMENTS logo from the supplied upload.

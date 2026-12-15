@@ -20,6 +20,8 @@ http://localhost:4173/admin/
 
 Resize the browser to switch between the desktop layout and the dedicated 390px mobile layout.
 
+The public homepage has a discreet **Admin** shield link in its footer that opens this dashboard. Use **View website** in the dashboard sidebar, or **View public site** in the account menu, to return to the homepage. These links are navigation only; Supabase Auth should protect `/admin/` in production.
+
 ## Screens
 
 The dashboard is a single-page, hash-routed UI:
