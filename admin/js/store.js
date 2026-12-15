@@ -6,12 +6,23 @@
   if (!seed || !config) return;
 
   const clone = (value) => JSON.parse(JSON.stringify(value));
+  const defaultCategoryImage = seed.categories[0]?.image || "";
 
   function initialState() {
     return {
       categories: clone(seed.categories),
       products: clone(seed.products)
     };
+  }
+
+  function withCategoryImages(categories) {
+    return categories.map((category) => {
+      const seedMatch = seed.categories.find((item) => item.id === category.id);
+      return {
+        ...category,
+        image: category.image || seedMatch?.image || defaultCategoryImage
+      };
+    });
   }
 
   function load() {
@@ -21,7 +32,7 @@
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed.products) || !Array.isArray(parsed.categories)) return initialState();
       return {
-        categories: parsed.categories,
+        categories: withCategoryImages(parsed.categories),
         products: parsed.products
       };
     } catch (error) {
@@ -118,7 +129,8 @@
       const record = {
         id: uniqueCategoryId(category.name),
         name: category.name.trim(),
-        description: category.description.trim()
+        description: category.description.trim(),
+        image: category.image || defaultCategoryImage
       };
       state.categories.push(record);
       persistOrThrow();
@@ -131,7 +143,8 @@
       state.categories[index] = {
         ...state.categories[index],
         name: updates.name.trim(),
-        description: updates.description.trim()
+        description: updates.description.trim(),
+        image: updates.image || state.categories[index].image || defaultCategoryImage
       };
       persistOrThrow();
       return clone(state.categories[index]);

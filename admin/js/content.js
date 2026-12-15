@@ -9,6 +9,8 @@ window.RAFNA_ADMIN_CONFIG = {
   storageKey: "rafna-admin-catalog-v1",
   pageSize: 3,
   maxImageSizeMB: 5,
+  productImageMaxEdge: 1200,
+  categoryImageMaxEdge: 1000,
   allowedImageTypes: ["image/jpeg", "image/png", "image/webp"],
   supabase: {
     url: "",
@@ -26,22 +28,26 @@ window.RAFNA_ADMIN_SEED = {
     {
       id: "mattresses",
       name: "Mattresses",
-      description: "Everyday spring, foam and hybrid mattresses."
+      description: "Everyday spring, foam and hybrid mattresses.",
+      image: "../assets/images/category-mattresses.jpg"
     },
     {
       id: "orthopaedic-mattresses",
       name: "Orthopaedic Mattresses",
-      description: "Firmer support-focused mattresses."
+      description: "Firmer support-focused mattresses.",
+      image: "../assets/images/product-orthopaedic-mattress.jpg"
     },
     {
       id: "beddings",
       name: "Beddings",
-      description: "Duvets, sheets and coordinated bedding sets."
+      description: "Duvets, sheets and coordinated bedding sets.",
+      image: "../assets/images/category-bedding.jpg"
     },
     {
       id: "household-products",
       name: "Household Products",
-      description: "Pillows, blankets and other home comfort essentials."
+      description: "Pillows, blankets and other home comfort essentials.",
+      image: "../assets/images/category-pillows.jpg"
     }
   ],
 

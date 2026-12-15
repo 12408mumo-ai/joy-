@@ -42,6 +42,7 @@
     formErrors: {},
     saving: false,
     editingCategoryId: null,
+    categoryImage: "",
     lastFocused: null,
     accountOpen: false
   };
@@ -510,10 +511,7 @@
     }
   }
 
-  function setupFormInteractions() {
-    renderImagePreview();
-    const zone = qs("#upload-zone");
-    const input = qs("#product-image-input");
+  function attachImageUpload(zone, input, onFile) {
     if (!zone || !input) return;
 
     ["dragenter", "dragover"].forEach((eventName) => {
@@ -530,12 +528,23 @@
     });
     zone.addEventListener("drop", (event) => {
       const file = event.dataTransfer.files && event.dataTransfer.files[0];
-      if (file) processImageFile(file);
+      if (file) onFile(file);
     });
     input.addEventListener("change", (event) => {
       const file = event.target.files && event.target.files[0];
-      if (file) processImageFile(file);
+      if (file) onFile(file);
       event.target.value = "";
+    });
+  }
+
+  function setupFormInteractions() {
+    renderImagePreview();
+    attachImageUpload(qs("#upload-zone"), qs("#product-image-input"), (file) => {
+      processImageFile(file, (dataUrl) => {
+        state.form.image = dataUrl;
+        clearFieldError("image");
+        renderImagePreview();
+      }, config.productImageMaxEdge || 1200);
     });
   }
 
@@ -557,7 +566,7 @@
     });
   }
 
-  async function resizeImage(file, maxEdge = 1200) {
+  async function resizeImage(file, maxEdge = config.productImageMaxEdge || 1200) {
     const source = await readFileAsDataUrl(file);
     const image = await loadImage(source);
     const scale = Math.min(1, maxEdge / Math.max(image.width, image.height));
@@ -571,7 +580,7 @@
     return canvas.toDataURL("image/jpeg", 0.82);
   }
 
-  async function processImageFile(file) {
+  async function processImageFile(file, onReady, maxEdge = config.productImageMaxEdge || 1200) {
     if (!config.allowedImageTypes.includes(file.type)) {
       showToast("Please choose a JPG, PNG or WebP image.", "error");
       return;
@@ -581,14 +590,56 @@
       return;
     }
     try {
-      const dataUrl = await resizeImage(file);
-      state.form.image = dataUrl;
-      clearFieldError("image");
-      renderImagePreview();
+      const dataUrl = await resizeImage(file, maxEdge);
+      if (typeof onReady === "function") onReady(dataUrl);
       showToast("Image ready to save.", "success");
     } catch (error) {
       showToast(error.message || "Could not process that image.", "error");
     }
+  }
+
+  function renderCategoryImagePreview() {
+    const zone = qs("#category-upload-zone");
+    if (!zone) return;
+
+    if (state.categoryImage) {
+      zone.classList.add("has-image");
+      zone.innerHTML = `
+        <div class="preview-frame">
+          <img src="${escapeHtml(state.categoryImage)}" alt="Selected category image preview">
+        </div>
+        <div class="preview-actions">
+          <button class="btn btn-outline btn-small" type="button" data-action="replace-category-image">${icon("upload", "icon icon-small")} Replace</button>
+          <button class="btn btn-outline btn-small danger-outline" type="button" data-action="remove-category-image">${icon("trash", "icon icon-small")} Remove</button>
+        </div>
+      `;
+    } else {
+      zone.classList.remove("has-image");
+      zone.innerHTML = `
+        <span class="upload-icon">${icon("upload")}</span>
+        <p class="upload-title">Drag and drop a category photo</p>
+        <p class="upload-or">or</p>
+        <button class="btn btn-outline btn-small" type="button" data-action="browse-category-image">Browse files</button>
+        <p class="upload-hint">Use a clear, landscape image</p>
+      `;
+    }
+  }
+
+  function clearCategoryImageError() {
+    const error = qs("#category-image-error");
+    if (error) error.textContent = "";
+    qs("#category-upload-zone")?.classList.remove("is-invalid");
+  }
+
+  function setupCategoryImageInteractions() {
+    renderCategoryImagePreview();
+    attachImageUpload(qs("#category-upload-zone"), qs("#category-image-input"), (file) => {
+      processImageFile(file, (dataUrl) => {
+        state.categoryImage = dataUrl;
+        clearCategoryImageError();
+        renderCategoryImagePreview();
+      }, config.categoryImageMaxEdge || 1000);
+    });
   }
 
   function readFormFromDom() {
@@ -640,7 +691,7 @@
         <div>
           <p class="eyebrow"><span class="eyebrow-line"></span> Catalogue groups</p>
           <h2>Organise your catalogue</h2>
-          <p>Keep product groups clear and easy for customers to browse.</p>
+          <p>Keep product groups clear for customers. Add your own groups with custom photos.</p>
         </div>
         <button class="btn btn-navy" type="button" data-action="add-category">${icon("plus")} Add Category</button>
       </section>
@@ -653,7 +704,7 @@
         <span class="integration-icon">${icon("shield")}</span>
         <div>
           <strong>Prepared for Supabase</strong>
-          <p>Use Supabase Auth to protect this dashboard, product and category tables for catalogue data, and a <code>product-images</code> Storage bucket for uploads.</p>
+          <p>Custom categories, images and new products appear on the public site in this demo. Use Supabase Auth, catalogue tables and a <code>product-images</code> Storage bucket in production.</p>
         </div>
       </section>
     `;
@@ -663,15 +714,17 @@
     const usage = store.categoryUsage(category.id);
     return `
       <article class="category-card-admin">
-        <div class="category-card-top">
-          <span class="category-icon">${icon("folder")}</span>
+        <div class="category-image-wrap">
+          <img class="category-image" src="${escapeHtml(category.image || placeholderImage)}" alt="${escapeHtml(category.name)} category photo" loading="lazy">
           <span class="count-badge">${plural(usage, "product", "products")}</span>
         </div>
-        <h3>${escapeHtml(category.name)}</h3>
-        <p>${escapeHtml(category.description || "No description yet.")}</p>
-        <div class="category-actions">
-          <button class="btn btn-outline btn-small" type="button" data-action="edit-category" data-id="${escapeHtml(category.id)}">${icon("edit", "icon icon-small")} Edit</button>
-          <button class="btn btn-outline btn-small danger-outline" type="button" data-action="delete-category" data-id="${escapeHtml(category.id)}">${icon("trash", "icon icon-small")} Delete</button>
+        <div class="category-card-content">
+          <h3>${escapeHtml(category.name)}</h3>
+          <p>${escapeHtml(category.description || "No description yet.")}</p>
+          <div class="category-actions">
+            <button class="btn btn-outline btn-small" type="button" data-action="edit-category" data-id="${escapeHtml(category.id)}">${icon("edit", "icon icon-small")} Edit</button>
+            <button class="btn btn-outline btn-small danger-outline" type="button" data-action="delete-category" data-id="${escapeHtml(category.id)}">${icon("trash", "icon icon-small")} Delete</button>
+          </div>
         </div>
       </article>
     `;
@@ -692,6 +745,8 @@
     modalBackdrop.hidden = true;
     modal.innerHTML = "";
     document.body.classList.remove("modal-open");
+    state.editingCategoryId = null;
+    state.categoryImage = "";
     if (state.lastFocused && typeof state.lastFocused.focus === "function") state.lastFocused.focus();
   }
 
@@ -762,6 +817,7 @@
     state.editingCategoryId = id || null;
     const category = id ? store.getCategory(id) : null;
     if (id && !category) return;
+    state.categoryImage = category?.image || "";
 
     openModal(`
       <div class="modal-head">
@@ -782,12 +838,21 @@
           <textarea class="input textarea" id="category-description" rows="3" placeholder="Optional short description">${escapeHtml(category?.description || "")}</textarea>
           <p class="field-error" id="category-description-error"></p>
         </div>
+        <div class="field">
+          <label for="category-image-input">Category Image <span>*</span></label>
+          <div class="upload-zone category-upload-zone" id="category-upload-zone" aria-label="Category image upload area" aria-describedby="category-image-error"></div>
+          <input id="category-image-input" type="file" accept="${escapeHtml(config.allowedImageTypes.join(","))}" hidden>
+          <p class="upload-help">JPG, PNG or WebP · Maximum ${config.maxImageSizeMB} MB. Large images are resized automatically.</p>
+          <p class="field-error" id="category-image-error"></p>
+        </div>
         <div class="modal-actions">
           <button class="btn btn-outline" type="button" data-action="close-modal">Cancel</button>
           <button class="btn btn-navy" type="submit" id="save-category-btn">${category ? "Save Changes" : "Add Category"}</button>
         </div>
       </form>
     `, "#category-name");
+
+    setupCategoryImageInteractions();
   }
 
   function openLogoutModal() {
@@ -926,6 +991,11 @@
       else if (action === "remove-image") {
         state.form.image = "";
         renderImagePreview();
+      } else if (action === "browse-category-image" || action === "replace-category-image") {
+        qs("#category-image-input")?.click();
+      } else if (action === "remove-category-image") {
+        state.categoryImage = "";
+        renderCategoryImagePreview();
       }
     }
 
@@ -1005,10 +1075,14 @@
       const name = nameInput.value.trim();
       const description = descriptionInput.value.trim();
       const nameError = qs("#category-name-error");
+      const imageError = qs("#category-image-error");
+      const imageZone = qs("#category-upload-zone");
       let hasError = false;
 
       nameError.textContent = "";
       nameInput.classList.remove("is-invalid");
+      if (imageError) imageError.textContent = "";
+      imageZone?.classList.remove("is-invalid");
 
       if (name.length < 2) {
         nameError.textContent = "Enter a category name.";
@@ -1025,20 +1099,28 @@
         }
       }
 
+      if (!state.categoryImage) {
+        if (imageError) imageError.textContent = "Upload a custom category image.";
+        imageZone?.classList.add("is-invalid");
+        hasError = true;
+      }
+
       if (hasError) {
-        showToast("Please check the category name.", "error");
+        showToast("Please check the category name and photo.", "error");
         return;
       }
 
+      const wasEditing = Boolean(state.editingCategoryId);
       const button = qs("#save-category-btn");
       setButtonLoading(button, "Saving...");
       window.setTimeout(() => {
         try {
-          if (state.editingCategoryId) store.updateCategory(state.editingCategoryId, { name, description });
-          else store.addCategory({ name, description });
+          const payload = { name, description, image: state.categoryImage };
+          if (state.editingCategoryId) store.updateCategory(state.editingCategoryId, payload);
+          else store.addCategory(payload);
           closeModal();
           renderRoute();
-          showToast(state.editingCategoryId ? "Category updated successfully." : "Category added successfully.", "success");
+          showToast(wasEditing ? "Category updated successfully." : "Category added successfully.", "success");
         } catch (error) {
           restoreButton(button);
           showToast(error.message || "Could not save the category.", "error");

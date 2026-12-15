@@ -73,8 +73,43 @@
   --sidebar-w: 252px;
   --topbar-h: 88px;
   --radius: 16px;
-  --shadow: 0 12px 32px rgba(6, 26, 64, 0.07);
-  --shadow-hover: 0 18px 42px rgba(6, 26, 64, 0.12);
+  --shadow: 0 12px 32px rgba(var(--theme-rgb), 0.07);
+  --shadow-hover: 0 18px 42px rgba(var(--theme-rgb), 0.12);
+  --theme-rgb: 7, 29, 71;
+  --deep-rgb: 4, 22, 56;
+  --accent-rgb: 216, 164, 65;
+  --paper: #fbfcfe;
+  --ivory: #fffdf7;
+  --code-bg: #f1eee5;
+}
+
+html[data-theme="forest"] {
+  --navy: #123d2e;
+  --navy-deep: #08291f;
+  --navy-soft: #1d5a42;
+  --gold: #d9bf8d;
+  --gold-dark: #8c6a2f;
+  --gold-light: #f0dfbb;
+  --gold-pale: #f4ead1;
+  --ink: #1c3228;
+  --muted: #65756b;
+  --white: #fffdf7;
+  --surface: #f7f3e9;
+  --line: #e3dbc7;
+  --theme-rgb: 18, 61, 46;
+  --deep-rgb: 8, 41, 30;
+  --accent-rgb: 217, 191, 141;
+  --paper: #faf7ee;
+  --ivory: #fff9ec;
+  --code-bg: #eee4cd;
+}
+
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition-property: background-color, color, border-color, box-shadow, fill, stroke !important;
+  transition-duration: 700ms !important;
+  transition-timing-function: ease !important;
 }
 
 *,
@@ -130,7 +165,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(216, 164, 65, 0.7);
+  outline: 3px solid rgba(var(--accent-rgb), 0.7);
   outline-offset: 3px;
 }
 
@@ -226,13 +261,13 @@ button {
 
 .btn-navy:hover:not(:disabled) {
   background: var(--navy-soft);
-  box-shadow: 0 8px 18px rgba(7, 29, 71, 0.18);
+  box-shadow: 0 8px 18px rgba(var(--theme-rgb), 0.18);
 }
 
 .btn-gold {
   background: var(--gold);
   color: var(--navy);
-  box-shadow: 0 8px 18px rgba(216, 164, 65, 0.18);
+  box-shadow: 0 8px 18px rgba(var(--accent-rgb), 0.18);
 }
 
 .btn-gold:hover {
@@ -246,7 +281,7 @@ button {
 }
 
 .btn-outline:hover:not(:disabled) {
-  border-color: rgba(216, 164, 65, 0.7);
+  border-color: rgba(var(--accent-rgb), 0.7);
   background: var(--gold-pale);
 }
 
@@ -286,7 +321,7 @@ button {
 }
 
 .icon-btn:hover {
-  border-color: rgba(216, 164, 65, 0.7);
+  border-color: rgba(var(--accent-rgb), 0.7);
   background: var(--gold-pale);
 }
 
@@ -354,7 +389,7 @@ button {
 .nav-item.is-active {
   background: var(--navy);
   color: var(--white);
-  box-shadow: 0 8px 18px rgba(7, 29, 71, 0.16);
+  box-shadow: 0 8px 18px rgba(var(--theme-rgb), 0.16);
 }
 
 .nav-item.is-active::before {
@@ -384,7 +419,7 @@ button {
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fbfcfe;
+  background: var(--paper);
   color: var(--navy);
   font-size: 11.5px;
   font-weight: 700;
@@ -409,9 +444,9 @@ button {
   gap: 10px;
   margin-bottom: 10px;
   padding: 0 14px;
-  border: 1px solid rgba(216, 164, 65, 0.55);
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
   border-radius: 10px;
-  background: #fffdf7;
+  background: var(--ivory);
   color: var(--navy);
   font-size: 13px;
   font-weight: 800;
@@ -446,7 +481,7 @@ button {
 }
 
 .logout-btn:hover {
-  border-color: rgba(216, 164, 65, 0.65);
+  border-color: rgba(var(--accent-rgb), 0.65);
   background: var(--gold-pale);
 }
 
@@ -460,7 +495,7 @@ button {
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: rgba(4, 22, 56, 0.32);
+  background: rgba(var(--deep-rgb), 0.32);
 }
 
 .topbar {
@@ -827,7 +862,7 @@ button {
 .data-table th {
   padding: 13px 22px;
   border-bottom: 1px solid var(--line);
-  background: #fbfcfe;
+  background: var(--paper);
   color: var(--muted);
   font-size: 10px;
   font-weight: 800;
@@ -931,7 +966,7 @@ button {
 }
 
 .action-btn:hover {
-  border-color: rgba(216, 164, 65, 0.7);
+  border-color: rgba(var(--accent-rgb), 0.7);
   background: var(--gold-pale);
 }
 
@@ -1107,7 +1142,7 @@ button {
 
 .search-field:focus-within {
   border-color: var(--gold);
-  box-shadow: 0 0 0 4px rgba(216, 164, 65, 0.12);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.12);
 }
 
 .search-field input {
@@ -1207,7 +1242,7 @@ button {
 }
 
 .page-btn:hover:not(:disabled) {
-  border-color: rgba(216, 164, 65, 0.7);
+  border-color: rgba(var(--accent-rgb), 0.7);
   background: var(--gold-pale);
 }
 
@@ -1299,7 +1334,7 @@ button {
 
 .input:focus {
   border-color: var(--gold);
-  box-shadow: 0 0 0 4px rgba(216, 164, 65, 0.12);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.12);
 }
 
 .input.is-invalid {
@@ -1363,7 +1398,7 @@ button {
   padding: 22px;
   border: 2px dashed #ccd6e5;
   border-radius: 14px;
-  background: #fbfcfe;
+  background: var(--paper);
   text-align: center;
   transition: border-color 160ms ease, background-color 160ms ease;
 }
@@ -1380,6 +1415,18 @@ button {
 .upload-zone.has-image {
   border-style: solid;
   background: var(--white);
+}
+
+.category-upload-zone {
+  min-height: 190px;
+}
+
+.category-upload-zone .preview-frame {
+  height: 128px;
+}
+
+#category-image-error {
+  text-align: center;
 }
 
 .upload-icon {
@@ -1455,48 +1502,61 @@ button {
 }
 
 .category-card-admin {
-  padding: 22px;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--white);
   box-shadow: var(--shadow);
 }
 
-.category-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+.category-image-wrap {
+  position: relative;
+  height: 148px;
+  overflow: hidden;
+  background: var(--surface);
 }
 
-.category-icon {
-  display: grid;
-  width: 46px;
-  height: 46px;
-  place-items: center;
-  border-radius: 12px;
-  background: var(--gold-pale);
-  color: var(--navy);
+.category-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.category-image-wrap::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(var(--deep-rgb), 0) 38%, rgba(var(--deep-rgb), 0.34) 100%);
+  content: "";
+  pointer-events: none;
 }
 
 .count-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
   padding: 6px 10px;
   border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
+  background: var(--white);
+  box-shadow: 0 5px 16px rgba(var(--deep-rgb), 0.18);
+  color: var(--navy);
   font-size: 10.5px;
   font-weight: 800;
   white-space: nowrap;
 }
 
+.category-card-content {
+  padding: 18px 20px 20px;
+}
+
 .category-card-admin h3 {
-  margin: 16px 0 4px;
+  margin: 0 0 5px;
   color: var(--navy);
   font-size: 18px;
   font-weight: 800;
 }
 
-.category-card-admin > p {
+.category-card-content > p {
   min-height: 42px;
   margin: 0;
   color: var(--muted);
@@ -1519,9 +1579,9 @@ button {
   gap: 14px;
   margin-top: 24px;
   padding: 18px 20px;
-  border: 1px solid rgba(216, 164, 65, 0.45);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
   border-radius: var(--radius);
-  background: #fffdf7;
+  background: var(--ivory);
 }
 
 .integration-icon {
@@ -1551,7 +1611,7 @@ button {
 .integration-note code {
   padding: 2px 5px;
   border-radius: 4px;
-  background: #f1eee5;
+  background: var(--code-bg);
   color: var(--navy);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px;
@@ -1565,16 +1625,19 @@ button {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(4, 22, 56, 0.52);
+  background: rgba(var(--deep-rgb), 0.52);
 }
 
 .modal {
   width: min(470px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 24px;
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--white);
-  box-shadow: 0 28px 70px rgba(2, 13, 34, 0.3);
+  box-shadow: 0 28px 70px rgba(var(--deep-rgb), 0.3);
 }
 
 .modal-head {
@@ -1745,7 +1808,7 @@ button {
     height: 100vh;
     height: 100dvh;
     overflow-y: auto;
-    box-shadow: 20px 0 50px rgba(4, 22, 56, 0.18);
+    box-shadow: 20px 0 50px rgba(var(--deep-rgb), 0.18);
     transform: translateX(-102%);
     transition: transform 200ms ease;
   }
@@ -2062,8 +2125,16 @@ button {
     height: 180px;
   }
 
-  .category-card-admin {
-    padding: 18px;
+  .category-image-wrap {
+    height: 150px;
+  }
+
+  .category-card-content {
+    padding: 16px 16px 18px;
+  }
+
+  .category-upload-zone {
+    min-height: 175px;
   }
 
   .category-actions {

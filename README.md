@@ -21,11 +21,13 @@ A discreet **Admin** shield link in the public footer opens the dashboard, and t
 - `assets/brand/rafna-investments-logo.png` — official full RAFNA INVESTMENTS logo from the supplied upload.
 - `assets/brand/rafna-r-mark.png` — official standalone navy/gold bed “R” mark from the supplied upload.
 - Only empty white margins were trimmed from the supplied logo files; the artwork itself is unchanged.
-- The brand colours are sampled from the logo: deep navy, white and champagne gold.
+- The original palette is sampled from the logo: deep navy, white and champagne gold.
+- The site also alternates every 10 seconds to a Forest Green + Champagne + Ivory palette; the official logo artwork is never recoloured.
 
 ## Editable content
 
-- Product names, sample prices, images, categories and WhatsApp messages live in [`js/content.js`](js/content.js).
+- [`js/content.js`](js/content.js) contains the fallback homepage data and WhatsApp configuration.
+- [`js/catalog.js`](js/catalog.js) reads the admin catalogue from the same-origin local demo store, so custom categories with their own images and newly added products appear on the public site. The homepage updates automatically when the admin dashboard is open in another tab.
 - The WhatsApp business number is intentionally blank in `js/content.js`. Add it in international format, digits only, before launch (for example, `2547XXXXXXXX`). Until then, buttons open WhatsApp's share flow with a prefilled enquiry message.
 - All displayed prices are **sample placeholders for the layout**, not verified RAFNA Investments prices.
 - Replace the photorealistic demonstration photography in `assets/images/` with the business's own product photographs before publishing.
@@ -38,6 +40,7 @@ A discreet **Admin** shield link in the public footer opens the dashboard, and t
 - Horizontally scrollable category cards and two-column product cards on mobile.
 - Floating WhatsApp button on mobile.
 - Reduced-motion and keyboard-focus support.
+- Synchronized 10-second colour cycle between the public site and admin dashboard.
 
 ## Files
 
@@ -45,4 +48,6 @@ A discreet **Admin** shield link in the public footer opens the dashboard, and t
 - `styles.css` — desktop, tablet and mobile responsive design system.
 - `js/content.js` — replaceable homepage data and WhatsApp configuration.
 - `js/app.js` — card rendering, navigation, search and menu behaviour.
+- `js/catalog.js` — adapter that maps admin catalogue records to the homepage.
+- `js/theme.js` — synchronized navy/champagne and forest-green/champagne/ivory colour cycle.
 - `assets/fonts/` — self-hosted Manrope and Cormorant Garamond fonts with licenses.

@@ -77,6 +77,16 @@
     hydrateWhatsAppLinks(grid);
   }
 
+  function renderCatalog() {
+    renderCategories();
+    renderProducts();
+    buildSearchIndex();
+    hydrateWhatsAppLinks();
+    if (searchOverlay && !searchOverlay.hidden) {
+      renderSearchResults(searchInput ? searchInput.value : "");
+    }
+  }
+
   /* Desktop dropdowns */
   const dropdowns = qsa("[data-dropdown]");
 
@@ -160,24 +170,28 @@
   const searchResults = qs("#search-results");
   let lastFocusedElement = null;
 
-  const searchIndex = [
-    ...content.categories.map((category, index) => ({
-      id: `category-${index}`,
-      name: category.name,
-      type: "Category",
-      detail: "Browse collection",
-      image: category.image,
-      target: "categories"
-    })),
-    ...content.products.map((product) => ({
-      id: product.id,
-      name: product.name,
-      type: "Product",
-      detail: product.price,
-      image: product.image,
-      target: `product-${product.id}`
-    }))
-  ];
+  let searchIndex = [];
+
+  function buildSearchIndex() {
+    searchIndex = [
+      ...content.categories.map((category, index) => ({
+        id: `category-${index}`,
+        name: category.name,
+        type: "Category",
+        detail: "Browse collection",
+        image: category.image,
+        target: "categories"
+      })),
+      ...content.products.map((product) => ({
+        id: product.id,
+        name: product.name,
+        type: "Product",
+        detail: product.price,
+        image: product.image,
+        target: `product-${product.id}`
+      }))
+    ];
+  }
 
   function renderSearchResults(query = "") {
     if (!searchResults) return;
@@ -187,7 +201,7 @@
     );
 
     if (!matches.length) {
-      searchResults.innerHTML = '<p class="search-empty">No matches yet. Try “mattress”, “duvet” or “pillows”.</p>';
+      searchResults.innerHTML = '<p class="search-empty">No matches yet. Try a product or category name.</p>';
       return;
     }
 
@@ -318,7 +332,6 @@
   const year = qs("#year");
   if (year) year.textContent = String(new Date().getFullYear());
 
-  renderCategories();
-  renderProducts();
-  hydrateWhatsAppLinks();
+  window.addEventListener("rafna:catalog-updated", renderCatalog);
+  renderCatalog();
 })();
