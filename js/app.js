@@ -16,8 +16,52 @@
   const icon = (name, className = "icon") =>
     `<svg class="${className}" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
 
+  const imageWidths = [160, 400, 800];
+
+  function localImageBase(image) {
+    const match = String(image || "").match(/^(?:\.\/)?assets\/images\/([^/?#]+)\.jpg$/);
+    return match ? match[1] : null;
+  }
+
+  function optimizedSrcset(base, extension) {
+    return imageWidths
+      .map((width) => `assets/images/optimized/${base}-${width}.${extension} ${width}w`)
+      .join(", ");
+  }
+
+  function thumbnailImage(image) {
+    const base = localImageBase(image);
+    return base ? `assets/images/optimized/${base}-160.webp` : image;
+  }
+
+  function responsivePicture(image, alt, className, sizes, width, height, loading = "lazy") {
+    const base = localImageBase(image);
+    const fallbackSrc = base ? `assets/images/optimized/${base}-400.webp` : image;
+    const classAttr = className ? ` class="${escapeHtml(className)}"` : "";
+    const imageAttributes = `src="${escapeHtml(fallbackSrc)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" loading="${loading}" decoding="async"`;
+    if (!base) return `<img${classAttr} ${imageAttributes}>`;
+
+    return `<picture>
+          <source type="image/avif" srcset="${escapeHtml(optimizedSrcset(base, "avif"))}" sizes="${escapeHtml(sizes)}">
+          <source type="image/webp" srcset="${escapeHtml(optimizedSrcset(base, "webp"))}" sizes="${escapeHtml(sizes)}">
+          <img${classAttr} ${imageAttributes}>
+        </picture>`;
+  }
+
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const scrollBehavior = reducedMotion ? "auto" : "smooth";
+
+  const fallbackImage = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#f7f3e9"/><path d="M90 270h220v-60a30 30 0 0 0-30-30H120a30 30 0 0 0-30 30v60Z" fill="#fffdf7" stroke="#d9bf8d" stroke-width="8"/><path d="M120 180v-30a80 80 0 0 1 160 0v30" fill="none" stroke="#d9bf8d" stroke-width="8"/></svg>'
+  )}`;
+
+  document.addEventListener("error", (event) => {
+    const target = event.target;
+    if (target instanceof HTMLImageElement && !target.dataset.fallbackApplied) {
+      target.dataset.fallbackApplied = "true";
+      target.src = fallbackImage;
+    }
+  }, true);
 
   function whatsappUrl(message) {
     const text = message || content.whatsapp.defaultMessage;
@@ -41,7 +85,7 @@
 
     rail.innerHTML = content.categories.map((category) => `
       <a class="category-card" href="${escapeHtml(category.href)}" aria-label="Explore ${escapeHtml(category.name)}">
-        <img src="${escapeHtml(category.image)}" alt="${escapeHtml(category.alt)}" loading="lazy" decoding="async">
+        ${responsivePicture(category.image, category.alt, "", "(max-width: 600px) 55vw, 240px", 1024, 1024)}
         <div class="category-label">
           <span>${escapeHtml(category.name)}</span>
           ${icon("arrow")}
@@ -57,7 +101,7 @@
     grid.innerHTML = content.products.map((product) => `
       <article class="product-card" id="product-${escapeHtml(product.id)}">
         <div class="product-image">
-          <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.alt)}" loading="lazy" decoding="async">
+          ${responsivePicture(product.image, product.alt, "", "(max-width: 600px) 45vw, (max-width: 980px) 30vw, 260px", 1024, 1024)}
         </div>
         <div class="product-body">
           <p class="product-category">${escapeHtml(product.category)}</p>
@@ -207,7 +251,7 @@
 
     searchResults.innerHTML = matches.map((item) => `
       <button class="search-result" type="button" data-result-target="${escapeHtml(item.target)}">
-        <img src="${escapeHtml(item.image)}" alt="" loading="lazy">
+        <img src="${escapeHtml(thumbnailImage(item.image))}" alt="" width="64" height="64" loading="lazy" decoding="async">
         <span class="search-result-copy">
           <strong>${escapeHtml(item.name)}</strong>
           <span>${escapeHtml(item.type)} · ${escapeHtml(item.detail)}</span>

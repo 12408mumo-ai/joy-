@@ -150,6 +150,10 @@ svg {
   display: block;
 }
 
+picture {
+  display: contents;
+}
+
 img {
   max-width: 100%;
 }
@@ -796,6 +800,7 @@ button {
 
 .category-card img {
   width: 100%;
+  height: auto;
   aspect-ratio: 1 / 1.05;
   object-fit: cover;
   transition: transform 350ms ease;

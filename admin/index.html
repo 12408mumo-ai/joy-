@@ -7,9 +7,58 @@
   <title>RAFNA Investments | Admin Dashboard</title>
   <meta name="description" content="Admin dashboard for managing the RAFNA Investments public product catalogue.">
   <link rel="icon" type="image/png" href="../assets/brand/favicon.png">
-  <script src="../js/theme.js"></script>
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/manrope-400.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/manrope-700.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/manrope-800.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/cormorant-garamond-600.woff2" crossorigin>
+  <script>
+  (function () {
+    var root = document.documentElement;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    var key = "rafna-theme-anchor-v1";
+    var interval = 10000;
+    var anchor = 0;
+    var current = "";
+    try { anchor = Number(window.localStorage.getItem(key)) || 0; } catch (e) {}
+    if (!Number.isFinite(anchor) || anchor <= 0 || anchor > Date.now() + interval) {
+      anchor = Date.now();
+      try { window.localStorage.setItem(key, String(anchor)); } catch (e) {}
+    }
+    function theme() {
+      return Math.floor(Math.max(0, Date.now() - anchor) / interval) % 2 ? "forest" : "classic";
+    }
+    function apply(animate) {
+      var next = theme();
+      if (next === current) return;
+      if (animate && current) {
+        root.classList.add("theme-transition");
+        window.setTimeout(function () { root.classList.remove("theme-transition"); }, 760);
+      }
+      current = next;
+      root.setAttribute("data-theme", next);
+      if (meta) meta.setAttribute("content", next === "forest" ? "#123d2e" : "#071d47");
+    }
+    function schedule() {
+      var remaining = interval - (Math.max(0, Date.now() - anchor) % interval);
+      window.setTimeout(function () { apply(true); schedule(); }, remaining + 25);
+    }
+    apply(false);
+    schedule();
+    window.addEventListener("storage", function (event) {
+      if (event.key !== key || !event.newValue) return;
+      var nextAnchor = Number(event.newValue);
+      if (!Number.isFinite(nextAnchor) || nextAnchor <= 0) return;
+      anchor = nextAnchor;
+      current = "";
+      apply(true);
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) { current = ""; apply(false); }
+    });
+  })();
+  </script>
   <link rel="stylesheet" href="styles.css">
-  <script src="js/content.js" defer></script>
+  <script src="../js/catalog-seed.js" defer></script>
   <script src="js/store.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
@@ -86,7 +135,11 @@
     <aside class="sidebar" id="sidebar" aria-label="Admin sidebar">
       <div class="sidebar-brand-block">
         <a class="sidebar-brand" href="#dashboard" aria-label="RAFNA Investments admin dashboard">
-          <img src="../assets/brand/rafna-investments-logo.png" alt="RAFNA Investments" width="1479" height="737">
+          <picture>
+          <source type="image/avif" srcset="../assets/brand/optimized/rafna-investments-logo-320.avif 320w, ../assets/brand/optimized/rafna-investments-logo-640.avif 640w" sizes="(max-width: 600px) 124px, 164px">
+          <source type="image/webp" srcset="../assets/brand/optimized/rafna-investments-logo-320.webp 320w, ../assets/brand/optimized/rafna-investments-logo-640.webp 640w" sizes="(max-width: 600px) 124px, 164px">
+          <img src="../assets/brand/optimized/rafna-investments-logo-640.webp" alt="RAFNA Investments" width="640" height="319" decoding="async">
+        </picture>
         </a>
         <p class="brand-caption">Catalogue Manager</p>
       </div>
@@ -135,7 +188,11 @@
             <svg class="icon" aria-hidden="true"><use href="#icon-menu"></use></svg>
           </button>
           <a class="mobile-brand" href="#dashboard" aria-label="RAFNA Investments admin dashboard">
-            <img src="../assets/brand/rafna-investments-logo.png" alt="RAFNA Investments" width="1479" height="737">
+            <picture>
+          <source type="image/avif" srcset="../assets/brand/optimized/rafna-investments-logo-320.avif 320w, ../assets/brand/optimized/rafna-investments-logo-640.avif 640w" sizes="(max-width: 600px) 124px, 164px">
+          <source type="image/webp" srcset="../assets/brand/optimized/rafna-investments-logo-320.webp 320w, ../assets/brand/optimized/rafna-investments-logo-640.webp 640w" sizes="(max-width: 600px) 124px, 164px">
+          <img src="../assets/brand/optimized/rafna-investments-logo-640.webp" alt="RAFNA Investments" width="640" height="319" decoding="async">
+        </picture>
           </a>
           <div class="page-heading">
             <p class="eyebrow">RAFNA Investments · Admin</p>

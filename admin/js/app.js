@@ -20,6 +20,44 @@
     '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="#f8efdb"/><rect x="48" y="112" width="144" height="54" rx="12" fill="#071d47"/><rect x="70" y="88" width="100" height="36" rx="10" fill="#d8a441"/><path d="M70 166v14M170 166v14" stroke="#071d47" stroke-width="7" stroke-linecap="round"/></svg>'
   )}`;
 
+  document.addEventListener("error", (event) => {
+    const target = event.target;
+    if (target instanceof HTMLImageElement && !target.dataset.fallbackApplied) {
+      target.dataset.fallbackApplied = "true";
+      target.src = placeholderImage;
+    }
+  }, true);
+
+  function localImageBase(image) {
+    const match = String(image || "").match(/^(?:\.\.\/)?assets\/images\/([^/?#]+)\.jpg$/);
+    return match ? match[1] : null;
+  }
+
+  function optimizedImage(image, width, extension = "webp") {
+    const base = localImageBase(image);
+    return base ? `../assets/images/optimized/${base}-${width}.${extension}` : image;
+  }
+
+  function optimizedSrcset(base, extension) {
+    return [400, 800]
+      .map((width) => `../assets/images/optimized/${base}-${width}.${extension} ${width}w`)
+      .join(", ");
+  }
+
+  function responsiveCategoryPicture(category) {
+    const image = category.image || placeholderImage;
+    const base = localImageBase(image);
+    const fallbackSrc = base ? `../assets/images/optimized/${base}-400.webp` : image;
+    const imageAttributes = `class="category-image" src="${escapeHtml(fallbackSrc)}" alt="${escapeHtml(category.name)} category photo" width="1024" height="1024" loading="lazy" decoding="async"`;
+    if (!base) return `<img ${imageAttributes}>`;
+
+    return `<picture>
+          <source type="image/avif" srcset="${escapeHtml(optimizedSrcset(base, "avif"))}" sizes="(max-width: 720px) 100vw, 360px">
+          <source type="image/webp" srcset="${escapeHtml(optimizedSrcset(base, "webp"))}" sizes="(max-width: 720px) 100vw, 360px">
+          <img ${imageAttributes}>
+        </picture>`;
+  }
+
   const view = qs("#view");
   const pageTitle = qs("#page-title");
   const mobilePageTitle = qs("#mobile-page-title");
@@ -43,6 +81,7 @@
     saving: false,
     editingCategoryId: null,
     categoryImage: "",
+    imageProcessing: false,
     lastFocused: null,
     accountOpen: false
   };
@@ -218,7 +257,7 @@
             <tr>
               <td>
                 <div class="product-cell">
-                  <img class="product-thumb" src="${escapeHtml(product.image || placeholderImage)}" alt="${escapeHtml(product.name)}">
+                  <img class="product-thumb" src="${escapeHtml(optimizedImage(product.image || placeholderImage, 160))}" alt="${escapeHtml(product.name)}" width="64" height="64" loading="lazy" decoding="async">
                   <div>
                     <strong>${escapeHtml(product.name)}</strong>
                     <span>${escapeHtml(product.description ? product.description.slice(0, 54) + (product.description.length > 54 ? "…" : "") : "No description")}</span>
@@ -249,7 +288,7 @@
     return `
       <article class="product-card-admin">
         <div class="product-card-top">
-          <img class="product-thumb" src="${escapeHtml(product.image || placeholderImage)}" alt="${escapeHtml(product.name)}">
+          <img class="product-thumb" src="${escapeHtml(optimizedImage(product.image || placeholderImage, 160))}" alt="${escapeHtml(product.name)}" width="64" height="64" loading="lazy" decoding="async">
           <div class="product-card-copy">
             <span class="card-category">${escapeHtml(categoryName(product.categoryId))}</span>
             <h3>${escapeHtml(product.name)}</h3>
@@ -492,7 +531,7 @@
       zone.classList.add("has-image");
       zone.innerHTML = `
         <div class="preview-frame">
-          <img src="${escapeHtml(state.form.image)}" alt="Selected product image preview">
+          <img src="${escapeHtml(optimizedImage(state.form.image, 800))}" alt="Selected product image preview">
         </div>
         <div class="preview-actions">
           <button class="btn btn-outline btn-small" type="button" data-action="replace-image">${icon("upload", "icon icon-small")} Replace</button>
@@ -544,7 +583,7 @@
         state.form.image = dataUrl;
         clearFieldError("image");
         renderImagePreview();
-      }, config.productImageMaxEdge || 1200);
+      }, config.productImageMaxEdge || 1200, qs("#upload-zone"));
     });
   }
 
@@ -580,7 +619,8 @@
     return canvas.toDataURL("image/jpeg", 0.82);
   }
 
-  async function processImageFile(file, onReady, maxEdge = config.productImageMaxEdge || 1200) {
+  async function processImageFile(file, onReady, maxEdge = config.productImageMaxEdge || 1200, zone = null) {
+    if (state.imageProcessing) return;
     if (!config.allowedImageTypes.includes(file.type)) {
       showToast("Please choose a JPG, PNG or WebP image.", "error");
       return;
@@ -589,12 +629,26 @@
       showToast(`Image must be smaller than ${config.maxImageSizeMB} MB.`, "error");
       return;
     }
+
+    state.imageProcessing = true;
+    if (zone) {
+      zone.classList.add("is-processing");
+      zone.setAttribute("aria-busy", "true");
+    }
+    showToast("Preparing image...", "info");
+
     try {
       const dataUrl = await resizeImage(file, maxEdge);
       if (typeof onReady === "function") onReady(dataUrl);
       showToast("Image ready to save.", "success");
     } catch (error) {
       showToast(error.message || "Could not process that image.", "error");
+    } finally {
+      state.imageProcessing = false;
+      if (zone) {
+        zone.classList.remove("is-processing");
+        zone.removeAttribute("aria-busy");
+      }
     }
   }
 
@@ -606,7 +660,7 @@
       zone.classList.add("has-image");
       zone.innerHTML = `
         <div class="preview-frame">
-          <img src="${escapeHtml(state.categoryImage)}" alt="Selected category image preview">
+          <img src="${escapeHtml(optimizedImage(state.categoryImage, 800))}" alt="Selected category image preview">
         </div>
         <div class="preview-actions">
           <button class="btn btn-outline btn-small" type="button" data-action="replace-category-image">${icon("upload", "icon icon-small")} Replace</button>
@@ -638,7 +692,7 @@
         state.categoryImage = dataUrl;
         clearCategoryImageError();
         renderCategoryImagePreview();
-      }, config.categoryImageMaxEdge || 1000);
+      }, config.categoryImageMaxEdge || 1000, qs("#category-upload-zone"));
     });
   }
 
@@ -715,7 +769,7 @@
     return `
       <article class="category-card-admin">
         <div class="category-image-wrap">
-          <img class="category-image" src="${escapeHtml(category.image || placeholderImage)}" alt="${escapeHtml(category.name)} category photo" loading="lazy">
+          ${responsiveCategoryPicture(category)}
           <span class="count-badge">${plural(usage, "product", "products")}</span>
         </div>
         <div class="category-card-content">

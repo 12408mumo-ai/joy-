@@ -5,6 +5,12 @@
   "description": "Responsive premium homepage UI for RAFNA Investments.",
   "scripts": {
     "dev": "python3 -m http.server 4173 --bind 0.0.0.0",
-    "start": "python3 -m http.server 4173 --bind 0.0.0.0"
+    "start": "python3 -m http.server 4173 --bind 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "vite": "^8.4.4"
   }
 }

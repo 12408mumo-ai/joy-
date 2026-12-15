@@ -7,10 +7,58 @@
   <title>RAFNA Investments | Premium Mattresses & Bedding in Nairobi</title>
   <meta name="description" content="Premium mattresses, bedding and home essentials from RAFNA Investments in Kamkunji, Nairobi. Comfort, quality and affordability.">
   <link rel="icon" type="image/png" href="assets/brand/favicon.png">
-  <link rel="preload" as="image" href="assets/images/hero-bedroom.jpg">
-  <script src="js/theme.js"></script>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope-400.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope-700.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope-800.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-600.woff2" crossorigin>
+  <script>
+  (function () {
+    var root = document.documentElement;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    var key = "rafna-theme-anchor-v1";
+    var interval = 10000;
+    var anchor = 0;
+    var current = "";
+    try { anchor = Number(window.localStorage.getItem(key)) || 0; } catch (e) {}
+    if (!Number.isFinite(anchor) || anchor <= 0 || anchor > Date.now() + interval) {
+      anchor = Date.now();
+      try { window.localStorage.setItem(key, String(anchor)); } catch (e) {}
+    }
+    function theme() {
+      return Math.floor(Math.max(0, Date.now() - anchor) / interval) % 2 ? "forest" : "classic";
+    }
+    function apply(animate) {
+      var next = theme();
+      if (next === current) return;
+      if (animate && current) {
+        root.classList.add("theme-transition");
+        window.setTimeout(function () { root.classList.remove("theme-transition"); }, 760);
+      }
+      current = next;
+      root.setAttribute("data-theme", next);
+      if (meta) meta.setAttribute("content", next === "forest" ? "#123d2e" : "#071d47");
+    }
+    function schedule() {
+      var remaining = interval - (Math.max(0, Date.now() - anchor) % interval);
+      window.setTimeout(function () { apply(true); schedule(); }, remaining + 25);
+    }
+    apply(false);
+    schedule();
+    window.addEventListener("storage", function (event) {
+      if (event.key !== key || !event.newValue) return;
+      var nextAnchor = Number(event.newValue);
+      if (!Number.isFinite(nextAnchor) || nextAnchor <= 0) return;
+      anchor = nextAnchor;
+      current = "";
+      apply(true);
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) { current = ""; apply(false); }
+    });
+  })();
+  </script>
   <link rel="stylesheet" href="styles.css">
-  <script src="admin/js/content.js" defer></script>
+  <script src="js/catalog-seed.js" defer></script>
   <script src="js/content.js" defer></script>
   <script src="js/catalog.js" defer></script>
   <script src="js/app.js" defer></script>
@@ -58,7 +106,11 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="RAFNA Investments — home">
-        <img src="assets/brand/rafna-investments-logo.png" alt="RAFNA Investments" width="1479" height="737">
+        <picture>
+          <source type="image/avif" srcset="assets/brand/optimized/rafna-investments-logo-320.avif 320w, assets/brand/optimized/rafna-investments-logo-640.avif 640w" sizes="(max-width: 600px) 138px, 158px">
+          <source type="image/webp" srcset="assets/brand/optimized/rafna-investments-logo-320.webp 320w, assets/brand/optimized/rafna-investments-logo-640.webp 640w" sizes="(max-width: 600px) 138px, 158px">
+          <img src="assets/brand/optimized/rafna-investments-logo-640.webp" alt="RAFNA Investments" width="640" height="319" decoding="async">
+        </picture>
       </a>
 
       <nav class="desktop-nav" aria-label="Primary navigation">
@@ -134,7 +186,11 @@
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
-      <img class="hero-image" src="assets/images/hero-bedroom.jpg" alt="Luxurious bedroom with a premium bed, crisp white bedding, navy accents and warm lighting" width="1376" height="768" fetchpriority="high">
+      <picture>
+        <source type="image/avif" srcset="assets/images/optimized/hero-bedroom-640.avif 640w, assets/images/optimized/hero-bedroom-1024.avif 1024w, assets/images/optimized/hero-bedroom-1376.avif 1376w" sizes="100vw">
+        <source type="image/webp" srcset="assets/images/optimized/hero-bedroom-640.webp 640w, assets/images/optimized/hero-bedroom-1024.webp 1024w, assets/images/optimized/hero-bedroom-1376.webp 1376w" sizes="100vw">
+        <img class="hero-image" src="assets/images/optimized/hero-bedroom-1376.webp" alt="Luxurious bedroom with a premium bed, crisp white bedding, navy accents and warm lighting" width="1376" height="768" fetchpriority="high" decoding="async">
+      </picture>
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="container hero-inner">
         <div class="hero-copy">
@@ -247,7 +303,11 @@
     <div class="container footer-inner">
       <div class="footer-main">
         <a class="footer-brand" href="#top" aria-label="RAFNA Investments — home">
-          <img src="assets/brand/rafna-investments-logo.png" alt="RAFNA Investments" width="1479" height="737" loading="lazy">
+          <picture>
+          <source type="image/avif" srcset="assets/brand/optimized/rafna-investments-logo-320.avif 320w, assets/brand/optimized/rafna-investments-logo-640.avif 640w" sizes="(max-width: 600px) 138px, 150px">
+          <source type="image/webp" srcset="assets/brand/optimized/rafna-investments-logo-320.webp 320w, assets/brand/optimized/rafna-investments-logo-640.webp 640w" sizes="(max-width: 600px) 138px, 150px">
+          <img src="assets/brand/optimized/rafna-investments-logo-640.webp" alt="RAFNA Investments" width="640" height="319" loading="lazy" decoding="async">
+        </picture>
         </a>
         <p class="footer-description">Comfort you can feel. Quality you can trust. Serving Nairobi and homes across Kenya.</p>
       </div>
@@ -258,7 +318,11 @@
         <a href="#contact">Contact</a>
       </nav>
       <div class="footer-side">
-        <img class="footer-mark" src="assets/brand/rafna-r-mark.png" alt="" width="1116" height="723" loading="lazy">
+        <picture>
+          <source type="image/avif" srcset="assets/brand/optimized/rafna-r-mark-160.avif 160w, assets/brand/optimized/rafna-r-mark-320.avif 320w" sizes="70px">
+          <source type="image/webp" srcset="assets/brand/optimized/rafna-r-mark-160.webp 160w, assets/brand/optimized/rafna-r-mark-320.webp 320w" sizes="70px">
+          <img class="footer-mark" src="assets/brand/optimized/rafna-r-mark-320.webp" alt="" width="320" height="207" loading="lazy" decoding="async">
+        </picture>
         <p class="copyright">© <span id="year">2026</span> RAFNA Investments.</p>
         <figure class="admin-access-figure">
           <a class="admin-access" href="admin/" aria-label="Open RAFNA admin dashboard" title="Admin dashboard">

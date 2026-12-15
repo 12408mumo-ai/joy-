@@ -1,8 +1,10 @@
 /*
- * Demo catalogue content for the RAFNA Investments admin UI.
+ * Shared catalogue configuration and demo seed.
  *
- * This is a local, Supabase-ready design prototype. Replace the local store
- * in store.js with Supabase queries and Storage uploads for production.
+ * Both the public homepage and admin dashboard load this file so the public
+ * site does not need to download an admin-only script. This is a local,
+ * Supabase-ready design prototype; replace the local store with Supabase
+ * queries and Storage uploads for production.
  */
 window.RAFNA_ADMIN_CONFIG = {
   mode: "local-demo",
