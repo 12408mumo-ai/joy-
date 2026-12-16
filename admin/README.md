@@ -22,7 +22,7 @@ For the optimized production build, run `npm install && npm run build && npm run
 
 Resize the browser to switch between the desktop layout and the dedicated 390px mobile layout.
 
-The public homepage has a discreet **Admin** shield link in its footer that opens this dashboard. Use **View website** in the dashboard sidebar or account menu to return to the homepage. These links are navigation only; Supabase Auth should protect `/admin/` in production.
+The public homepage has a discreet **Admin** shield link in its footer that opens this dashboard. Use **View website** in the dashboard sidebar or account menu to return to the homepage. These links are navigation only; the prototype has **no authentication**. Protect `/admin/` with Firebase Auth and an `admin` custom claim in production.
 
 ## Screens
 
@@ -42,30 +42,34 @@ The dashboard is a single-page, hash-routed UI:
 - Search products and filter by category.
 - Pagination with three products per page.
 - Add, edit and delete custom categories, each with its own uploaded photo, with protection against deleting a category that is still in use.
-- New products and custom categories with their photos are reflected on the public homepage through `../js/catalog.js`.
-- Image drag-and-drop, browse, preview, replace and remove for both products and categories.
+- New products and custom categories with their photos are reflected on the homepage, shop and product pages through `../js/catalog.js`.
+- Set prices, stock status, published/featured flags, sizes, mattress types, variants, search keywords and specifications.
+- Quick stock-status updates and featured toggles directly in the products table/cards.
+- Image drag-and-drop, browse, preview, replace and remove for the main product image, category image and up to five extra gallery images.
 - A preparing-image loading state, duplicate-upload guard and fallback image for failed image loads.
 - Uploaded images are resized in the browser to keep the local demo store lightweight.
 - Inline validation messages, loading states, success/error toasts and delete confirmation dialogs.
 - Mobile navigation drawer, product cards, touch-friendly actions and large form fields.
 
-Demo changes are saved in `localStorage` under `rafna-admin-catalog-v1`. They are preview data only and do not represent real business records or financial statistics. The public homepage reads that same key in this prototype; keep both pages on the same origin when previewing.
+Demo changes are saved in `localStorage` under `rafna-admin-catalog-v1`. They are preview data only and do not represent real business records or financial statistics. All public pages read that same key in this prototype; keep the admin and public pages on the same origin when previewing.
 
 ## Colour cycle
 
 An inline theme bootstrap in both HTML files gives the public site and admin dashboard the same synchronized theme phase. The original navy + champagne-gold palette and a Forest Green + Champagne + Ivory palette alternate every 10 seconds. The official RAFNA logo remains unchanged in both themes, and reduced-motion preferences remove the colour transition while keeping the requested theme cycle.
 
-## Supabase-ready architecture
+## Backend status and Firebase requirements
 
-The Supabase connector is currently off in this conversation, so no live authentication, database or storage wiring was attempted. Turn Supabase on in Arena if you want the production integration connected.
+The runtime is a browser-only local demo. It has no Firebase Auth screen, Firestore/Storage SDK or authenticated route guard; the `DEMO MODE` badge and sidebar now say “Local demo session / Browser storage only” rather than implying a secure session.
 
-The UI is structured so [`js/store.js`](js/store.js) can be replaced with Supabase calls:
+To make this dashboard production-ready:
 
-- **Auth:** guard `/admin/` with a Supabase Auth session check and redirect unauthenticated visitors to a login page.
-- **Database:** use `products` and `categories` tables matching the field shape in [`../js/catalog-seed.js`](../js/catalog-seed.js).
-- **Storage:** upload product and category images to the `product-images` bucket and save the returned public URLs.
-- **Public site:** replace the localStorage adapter in `../js/catalog.js` with a Supabase query so saved catalogue changes appear on the public website for every visitor.
-- **Configuration:** `window.RAFNA_ADMIN_CONFIG.supabase` in `../js/catalog-seed.js` records the intended URL, anon key, bucket and table names.
+- **Auth:** add a Firebase Auth login screen and route guard; require `request.auth.token.admin == true` for writes.
+- **Database:** replace [`js/store.js`](js/store.js) with Firestore reads/writes for the `products` and `categories` collections described in [`../firebase/README.md`](../firebase/README.md).
+- **Storage:** replace browser-resized data URLs with Firebase Storage uploads and generated thumbnails/gallery variants.
+- **Public site:** replace the localStorage adapter in [`../js/catalog.js`](../js/catalog.js) with constrained Firestore queries.
+- **Rules/indexes:** deploy [`../firebase/firestore.rules`](../firebase/firestore.rules), [`../firebase/storage.rules`](../firebase/storage.rules) and [`../firebase/firestore.indexes.json`](../firebase/firestore.indexes.json).
+
+The Firebase configuration artifacts are setup requirements, not an active connection. See [`../PRODUCT_EXPERIENCE.md`](../PRODUCT_EXPERIENCE.md) for the implementation and verification summary.
 
 No shopping cart, checkout, payments, sales accounting, payroll, invoices, financial reports, warehouse inventory or customer order database features are included. Customers continue to order directly through WhatsApp from the public website.
 

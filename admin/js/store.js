@@ -3,15 +3,17 @@
 
   const seed = window.RAFNA_ADMIN_SEED;
   const config = window.RAFNA_ADMIN_CONFIG;
+  const utils = window.RAFNA_PRODUCT_UTILS;
   if (!seed || !config) return;
 
   const clone = (value) => JSON.parse(JSON.stringify(value));
+  const normalize = (value) => utils?.normalizeProduct ? utils.normalizeProduct(value) : value;
   const defaultCategoryImage = seed.categories[0]?.image || "";
 
   function initialState() {
     return {
       categories: clone(seed.categories),
-      products: clone(seed.products)
+      products: seed.products.map(normalize)
     };
   }
 
@@ -33,7 +35,7 @@
       if (!Array.isArray(parsed.products) || !Array.isArray(parsed.categories)) return initialState();
       return {
         categories: withCategoryImages(parsed.categories),
-        products: parsed.products
+        products: parsed.products.map(normalize)
       };
     } catch (error) {
       return initialState();
@@ -46,7 +48,7 @@
     try {
       window.localStorage.setItem(config.storageKey, JSON.stringify(state));
     } catch (error) {
-      throw new Error("Could not save the image locally. Try a smaller file or connect Supabase Storage.");
+      throw new Error("Could not save the images locally. Try smaller files or connect Firebase Cloud Storage.");
     }
   }
 
@@ -94,14 +96,15 @@
     },
 
     addProduct(product) {
-      const record = {
+      const record = normalize({
         ...product,
         id: `product-${Date.now().toString(36)}`,
         price: Number(product.price),
+        published: product.published !== false,
         addedAt: new Date().toISOString(),
         dateLabel: "Just now",
         isRecent: true
-      };
+      });
       state.products.unshift(record);
       persistOrThrow();
       return clone(record);
@@ -110,12 +113,36 @@
     updateProduct(id, updates) {
       const index = state.products.findIndex((product) => product.id === id);
       if (index === -1) throw new Error("Product not found.");
-      state.products[index] = {
+      state.products[index] = normalize({
         ...state.products[index],
         ...updates,
         id,
         price: Number(updates.price)
-      };
+      });
+      persistOrThrow();
+      return clone(state.products[index]);
+    },
+
+    updateStockStatus(id, stockStatus) {
+      const index = state.products.findIndex((product) => product.id === id);
+      if (index === -1) throw new Error("Product not found.");
+      state.products[index] = normalize({ ...state.products[index], stockStatus });
+      persistOrThrow();
+      return clone(state.products[index]);
+    },
+
+    setFeatured(id, featured) {
+      const index = state.products.findIndex((product) => product.id === id);
+      if (index === -1) throw new Error("Product not found.");
+      state.products[index] = normalize({ ...state.products[index], featured: Boolean(featured) });
+      persistOrThrow();
+      return clone(state.products[index]);
+    },
+
+    setPublished(id, published) {
+      const index = state.products.findIndex((product) => product.id === id);
+      if (index === -1) throw new Error("Product not found.");
+      state.products[index] = normalize({ ...state.products[index], published: Boolean(published) });
       persistOrThrow();
       return clone(state.products[index]);
     },

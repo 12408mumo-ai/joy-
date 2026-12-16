@@ -3,6 +3,7 @@
 
   const config = window.RAFNA_ADMIN_CONFIG;
   const store = window.RAFNA_ADMIN_STORE;
+  const utils = window.RAFNA_PRODUCT_UTILS;
   if (!config || !store) return;
 
   const qs = (selector, scope = document) => scope.querySelector(selector);
@@ -56,6 +57,52 @@
           <source type="image/webp" srcset="${escapeHtml(optimizedSrcset(base, "webp"))}" sizes="(max-width: 720px) 100vw, 360px">
           <img ${imageAttributes}>
         </picture>`;
+  }
+  const stockStatuses = config.stockStatuses || [
+    { id: "in-stock", label: "In Stock" },
+    { id: "out-of-stock", label: "Out of Stock" },
+    { id: "on-request", label: "Available on Request" }
+  ];
+
+  function stockLabel(status) {
+    return utils?.stockLabel ? utils.stockLabel(status) : (stockStatuses.find((item) => item.id === status)?.label || "In Stock");
+  }
+
+  function stockClass(status) {
+    return utils?.stockClass ? utils.stockClass(status) : `stock-${status || "in-stock"}`;
+  }
+
+  function stockBadge(status) {
+    return `<span class="stock-badge ${stockClass(status)}">${escapeHtml(stockLabel(status))}</span>`;
+  }
+
+  function stockSelect(product) {
+    return `
+      <select class="stock-select ${stockClass(product.stockStatus)}" data-stock-id="${escapeHtml(product.id)}" aria-label="Stock status for ${escapeHtml(product.name)}">
+        ${stockStatuses.map((status) => `<option value="${escapeHtml(status.id)}"${product.stockStatus === status.id ? " selected" : ""}>${escapeHtml(status.label)}</option>`).join("")}
+      </select>
+    `;
+  }
+
+  function featuredToggle(product) {
+    return `
+      <label class="featured-toggle" title="Show on homepage featured products">
+        <input type="checkbox" data-featured-id="${escapeHtml(product.id)}"${product.featured ? " checked" : ""}>
+        <span>Featured</span>
+      </label>
+    `;
+  }
+
+  function splitList(value) {
+    return utils?.splitList ? utils.splitList(value) : [];
+  }
+
+  function parseSpecs(value) {
+    return utils?.parseSpecs ? utils.parseSpecs(value) : [];
+  }
+
+  function specsToText(value) {
+    return utils?.specsToText ? utils.specsToText(value) : "";
   }
 
   const view = qs("#view");
@@ -248,6 +295,8 @@
             <th>Product</th>
             <th>Category</th>
             <th>Price</th>
+            <th>Stock</th>
+            <th>Featured</th>
             ${includeDate ? "<th>Date added</th>" : ""}
             <th class="actions-column">Actions</th>
           </tr>
@@ -266,6 +315,8 @@
               </td>
               <td><span class="category-pill">${escapeHtml(categoryName(product.categoryId))}</span></td>
               <td class="price-cell">${escapeHtml(formatPrice(product.price))}</td>
+              <td class="stock-cell">${stockSelect(product)}</td>
+              <td class="featured-cell">${featuredToggle(product)}</td>
               ${includeDate ? `<td class="date-cell">${escapeHtml(product.dateLabel || "—")}</td>` : ""}
               <td>
                 <div class="table-actions">
@@ -294,7 +345,12 @@
             <h3>${escapeHtml(product.name)}</h3>
             <strong>${escapeHtml(formatPrice(product.price))}</strong>
             ${includeDate ? `<span class="card-date">Added ${escapeHtml(product.dateLabel || "recently")}</span>` : ""}
+            <div class="card-status-row">${stockBadge(product.stockStatus)}${product.featured ? '<span class="featured-pill">Featured</span>' : ""}</div>
           </div>
+        </div>
+        <div class="product-card-meta">
+          ${stockSelect(product)}
+          ${featuredToggle(product)}
         </div>
         <div class="product-card-actions">
           <button class="btn btn-outline btn-small" type="button" data-action="edit-product" data-id="${escapeHtml(product.id)}">
@@ -423,16 +479,42 @@
   }
 
   function emptyProductForm() {
-    return { name: "", categoryId: "", price: "", description: "", image: "" };
+    return {
+      name: "",
+      categoryId: "",
+      price: "",
+      description: "",
+      image: "",
+      galleryImages: [],
+      sizes: "",
+      variants: "",
+      types: "",
+      keywords: "",
+      specs: "",
+      stockStatus: "in-stock",
+      featured: false,
+      published: true
+    };
   }
 
   function productFormFromRecord(product) {
+    const normalized = utils?.normalizeProduct ? utils.normalizeProduct(product) : product;
+    const images = normalized.images || [];
     return {
-      name: product.name || "",
-      categoryId: product.categoryId || "",
-      price: String(product.price || ""),
-      description: product.description || "",
-      image: product.image || ""
+      name: normalized.name || "",
+      categoryId: normalized.categoryId || "",
+      price: String(normalized.price || ""),
+      description: normalized.description || "",
+      image: normalized.image || "",
+      galleryImages: images.filter((image) => image && image !== normalized.image).slice(0, config.maxGalleryImages || 5),
+      sizes: (normalized.sizes || []).join(", "),
+      variants: (normalized.variants || []).join(", "),
+      types: (normalized.types || []).join(", "),
+      keywords: (normalized.keywords || []).join(", "),
+      specs: specsToText(normalized.specs || []),
+      stockStatus: normalized.stockStatus || "in-stock",
+      featured: Boolean(normalized.featured),
+      published: normalized.published !== false
     };
   }
 
@@ -500,18 +582,100 @@
           </div>
         </section>
 
+        <section class="panel form-panel">
+          <div class="panel-head compact">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span> Availability</p>
+              <h2>Stock & visibility</h2>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="product-stock">Stock status</label>
+              <div class="select-wrap">
+                <select class="input select-input" id="product-stock" data-form-field="stockStatus">
+                  ${stockStatuses.map((status) => `<option value="${escapeHtml(status.id)}"${state.form.stockStatus === status.id ? " selected" : ""}>${escapeHtml(status.label)}</option>`).join("")}
+                </select>
+                ${icon("chevron", "icon icon-small select-chevron")}
+              </div>
+              <p class="field-hint">Out-of-stock products show a restocking enquiry instead of a normal order button.</p>
+            </div>
+            <div class="field">
+              <span class="field-label">Display options</span>
+              <label class="check-row" for="product-featured">
+                <input type="checkbox" id="product-featured" data-form-field="featured"${state.form.featured ? " checked" : ""}>
+                <span>Featured on homepage</span>
+              </label>
+              <label class="check-row" for="product-published">
+                <input type="checkbox" id="product-published" data-form-field="published"${state.form.published ? " checked" : ""}>
+                <span>Published for customers</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel form-panel">
+          <div class="panel-head compact">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span> Product options</p>
+              <h2>Sizes, variants & specifications</h2>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="product-sizes">Available sizes</label>
+              <input class="input" id="product-sizes" data-form-field="sizes" type="text" placeholder="e.g. 3ft, 4ft6, 5ft, 6ft" value="${escapeHtml(state.form.sizes)}">
+              <p class="field-hint">Separate each size with a comma.</p>
+            </div>
+            <div class="field">
+              <label for="product-types">Mattress type</label>
+              <input class="input" id="product-types" data-form-field="types" type="text" placeholder="e.g. Foam, Spring, Orthopaedic" value="${escapeHtml(state.form.types)}">
+              <p class="field-hint">Used by the shop type filter.</p>
+            </div>
+            <div class="field">
+              <label for="product-variants">Variants</label>
+              <input class="input" id="product-variants" data-form-field="variants" type="text" placeholder="e.g. Firm, Medium, Plush" value="${escapeHtml(state.form.variants)}">
+            </div>
+            <div class="field">
+              <label for="product-keywords">Search keywords</label>
+              <input class="input" id="product-keywords" data-form-field="keywords" type="text" placeholder="e.g. back support, breathable" value="${escapeHtml(state.form.keywords)}">
+            </div>
+            <div class="field field-full">
+              <label for="product-specs">Specifications</label>
+              <textarea class="input textarea" id="product-specs" data-form-field="specs" rows="5" placeholder="One per line, for example:
+Material: Cotton blend
+Warranty: 5 years">${escapeHtml(state.form.specs)}</textarea>
+              <p class="field-hint">Write one “Label: value” pair per line.</p>
+            </div>
+          </div>
+        </section>
+
         <section class="panel form-panel image-panel">
           <div class="panel-head compact">
             <div>
               <p class="eyebrow"><span class="eyebrow-line"></span> Product photo</p>
-              <h2>Product image</h2>
+              <h2>Main product image</h2>
             </div>
           </div>
           <div class="image-panel-body">
-            <div class="upload-zone" id="upload-zone" aria-label="Product image upload area"></div>
+            <div class="upload-zone" id="upload-zone" aria-label="Main product image upload area"></div>
             <input id="product-image-input" type="file" accept="${escapeHtml(config.allowedImageTypes.join(","))}" hidden>
             <p class="upload-help">JPG, PNG or WebP · Maximum ${config.maxImageSizeMB} MB. Large images are resized automatically for this demo.</p>
             <p class="field-error image-error" id="image-error">${escapeHtml(state.formErrors.image || "")}</p>
+          </div>
+        </section>
+
+        <section class="panel form-panel image-panel">
+          <div class="panel-head compact">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span> Gallery</p>
+              <h2>Additional product images</h2>
+            </div>
+          </div>
+          <div class="image-panel-body">
+            <div class="upload-zone gallery-upload-zone" id="gallery-upload-zone" aria-label="Additional product image upload area"></div>
+            <input id="gallery-image-input" type="file" accept="${escapeHtml(config.allowedImageTypes.join(","))}" multiple hidden>
+            <p class="upload-help">Add up to ${config.maxGalleryImages || 5} extra photos. They appear in the product-page gallery.</p>
           </div>
         </section>
 
@@ -578,6 +742,7 @@
 
   function setupFormInteractions() {
     renderImagePreview();
+    renderGalleryPreview();
     attachImageUpload(qs("#upload-zone"), qs("#product-image-input"), (file) => {
       processImageFile(file, (dataUrl) => {
         state.form.image = dataUrl;
@@ -585,6 +750,7 @@
         renderImagePreview();
       }, config.productImageMaxEdge || 1200, qs("#upload-zone"));
     });
+    attachGalleryUpload(qs("#gallery-upload-zone"), qs("#gallery-image-input"));
   }
 
   function readFileAsDataUrl(file) {
@@ -652,6 +818,102 @@
     }
   }
 
+  function renderGalleryPreview() {
+    const zone = qs("#gallery-upload-zone");
+    if (!zone) return;
+    const images = state.form.galleryImages || [];
+    const limit = config.maxGalleryImages || 5;
+
+    if (!images.length) {
+      zone.classList.remove("has-image");
+      zone.innerHTML = `
+        <span class="upload-icon">${icon("upload")}</span>
+        <p class="upload-title">Add more product photos</p>
+        <p class="upload-or">or</p>
+        <button class="btn btn-outline btn-small" type="button" data-action="browse-gallery">Browse images</button>
+        <p class="upload-hint">${limit} extra images maximum</p>
+      `;
+      return;
+    }
+
+    zone.classList.add("has-image");
+    zone.innerHTML = `
+      <div class="gallery-preview-grid">
+        ${images.map((image, index) => `
+          <div class="gallery-preview-item">
+            <img src="${escapeHtml(optimizedImage(image, 160))}" alt="Gallery image ${index + 1}" loading="lazy" decoding="async">
+            <button class="gallery-remove" type="button" data-action="remove-gallery-image" data-index="${index}" aria-label="Remove gallery image ${index + 1}">${icon("close", "icon icon-small")}</button>
+          </div>
+        `).join("")}
+      </div>
+      <div class="preview-actions">
+        <button class="btn btn-outline btn-small" type="button" data-action="browse-gallery"${images.length >= limit ? " disabled" : ""}>${icon("plus", "icon icon-small")} Add more</button>
+        <span class="gallery-count">${images.length} of ${limit}</span>
+      </div>
+    `;
+  }
+
+  function attachGalleryUpload(zone, input) {
+    if (!zone || !input) return;
+    ["dragenter", "dragover"].forEach((eventName) => {
+      zone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        zone.classList.add("is-dragging");
+      });
+    });
+    ["dragleave", "drop"].forEach((eventName) => {
+      zone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        zone.classList.remove("is-dragging");
+      });
+    });
+    zone.addEventListener("drop", (event) => {
+      const files = Array.from(event.dataTransfer.files || []);
+      if (files.length) processGalleryFiles(files, zone);
+    });
+    input.addEventListener("change", (event) => {
+      const files = Array.from(event.target.files || []);
+      if (files.length) processGalleryFiles(files, zone);
+      event.target.value = "";
+    });
+  }
+
+  async function processGalleryFiles(files, zone) {
+    if (state.imageProcessing) return;
+    const limit = config.maxGalleryImages || 5;
+    const remaining = limit - (state.form.galleryImages || []).length;
+    if (remaining <= 0) {
+      showToast(`You can add up to ${limit} gallery images.`, "info");
+      return;
+    }
+    const accepted = files
+      .filter((file) => config.allowedImageTypes.includes(file.type) && file.size <= config.maxImageSizeMB * 1024 * 1024)
+      .slice(0, remaining);
+    if (!accepted.length) {
+      showToast("Please choose valid JPG, PNG or WebP images under the size limit.", "error");
+      return;
+    }
+
+    state.imageProcessing = true;
+    zone.classList.add("is-processing");
+    zone.setAttribute("aria-busy", "true");
+    showToast("Preparing gallery images...", "info");
+    try {
+      for (const file of accepted) {
+        const dataUrl = await resizeImage(file, config.productImageMaxEdge || 1200);
+        state.form.galleryImages.push(dataUrl);
+      }
+      renderGalleryPreview();
+      showToast(`${accepted.length} gallery image${accepted.length === 1 ? "" : "s"} ready to save.`, "success");
+    } catch (error) {
+      showToast(error.message || "Could not process those images.", "error");
+    } finally {
+      state.imageProcessing = false;
+      zone.classList.remove("is-processing");
+      zone.removeAttribute("aria-busy");
+    }
+  }
+
   function renderCategoryImagePreview() {
     const zone = qs("#category-upload-zone");
     if (!zone) return;
@@ -701,6 +963,14 @@
     state.form.categoryId = qs("#product-category")?.value || "";
     state.form.price = qs("#product-price")?.value || "";
     state.form.description = qs("#product-description")?.value || "";
+    state.form.stockStatus = qs("#product-stock")?.value || "in-stock";
+    state.form.sizes = qs("#product-sizes")?.value || "";
+    state.form.types = qs("#product-types")?.value || "";
+    state.form.variants = qs("#product-variants")?.value || "";
+    state.form.keywords = qs("#product-keywords")?.value || "";
+    state.form.specs = qs("#product-specs")?.value || "";
+    state.form.featured = Boolean(qs("#product-featured")?.checked);
+    state.form.published = Boolean(qs("#product-published")?.checked);
   }
 
   function displayFormErrors() {
@@ -1050,6 +1320,14 @@
       } else if (action === "remove-category-image") {
         state.categoryImage = "";
         renderCategoryImagePreview();
+      } else if (action === "browse-gallery") {
+        qs("#gallery-image-input")?.click();
+      } else if (action === "remove-gallery-image") {
+        const index = Number(actionElement.dataset.index);
+        if (Number.isInteger(index) && state.form.galleryImages) {
+          state.form.galleryImages.splice(index, 1);
+          renderGalleryPreview();
+        }
       }
     }
 
@@ -1065,7 +1343,7 @@
     }
     if (event.target.matches("[data-form-field]")) {
       const field = event.target.dataset.formField;
-      state.form[field] = event.target.value;
+      state.form[field] = event.target.type === "checkbox" ? event.target.checked : event.target.value;
       clearFieldError(field);
     }
   });
@@ -1077,9 +1355,31 @@
       refreshProductsResults();
       return;
     }
+    if (event.target.matches("[data-stock-id]")) {
+      const id = event.target.dataset.stockId;
+      try {
+        store.updateStockStatus(id, event.target.value);
+        showToast("Stock status updated.", "success");
+        renderRoute();
+      } catch (error) {
+        showToast(error.message, "error");
+      }
+      return;
+    }
+    if (event.target.matches("[data-featured-id]")) {
+      const id = event.target.dataset.featuredId;
+      try {
+        store.setFeatured(id, event.target.checked);
+        showToast(event.target.checked ? "Product marked as featured." : "Product removed from featured.", "success");
+        renderRoute();
+      } catch (error) {
+        showToast(error.message, "error");
+      }
+      return;
+    }
     if (event.target.matches("[data-form-field]")) {
       const field = event.target.dataset.formField;
-      state.form[field] = event.target.value;
+      state.form[field] = event.target.type === "checkbox" ? event.target.checked : event.target.value;
       clearFieldError(field);
     }
   });
@@ -1105,7 +1405,16 @@
           categoryId: state.form.categoryId,
           price: Number(state.form.price),
           description: state.form.description.trim(),
-          image: state.form.image
+          image: state.form.image,
+          images: [state.form.image, ...(state.form.galleryImages || [])].filter(Boolean),
+          sizes: splitList(state.form.sizes),
+          types: splitList(state.form.types),
+          variants: splitList(state.form.variants),
+          keywords: splitList(state.form.keywords),
+          specs: parseSpecs(state.form.specs),
+          stockStatus: state.form.stockStatus,
+          featured: Boolean(state.form.featured),
+          published: Boolean(state.form.published)
         };
         try {
           if (isEdit) store.updateProduct(state.routeId, payload);

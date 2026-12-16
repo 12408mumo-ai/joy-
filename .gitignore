@@ -4,3 +4,6 @@ dist/
 *.log
 .cache/
 .venv/
+
+# Local Firebase web config (copy firebase/firebase-config.example.js)
+js/firebase-config.js

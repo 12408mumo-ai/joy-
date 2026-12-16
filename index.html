@@ -60,6 +60,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="js/catalog-seed.js" defer></script>
   <script src="js/content.js" defer></script>
+  <script src="js/site-common.js" defer></script>
   <script src="js/catalog.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
@@ -82,6 +83,12 @@
     </symbol>
     <symbol id="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M5 12h14m-6-6 6 6-6 6"></path>
+    </symbol>
+    <symbol id="icon-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m12 3-9 4.5v9L12 21l9-4.5v-9L12 3Z"></path><path d="m3 7.5 9 4.5 9-4.5M12 12v9"></path>
+    </symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5m6-6-6 6 6 6"></path>
     </symbol>
     <symbol id="icon-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
       <path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17.5" cy="18" r="2"></circle>
@@ -113,7 +120,7 @@
       <nav class="desktop-nav" aria-label="Primary navigation">
         <ul class="nav-list">
           <li><a class="nav-link is-active" href="#top">Home</a></li>
-          <li><a class="nav-link" href="#featured">Shop</a></li>
+          <li><a class="nav-link" href="shop.html">Shop</a></li>
           <li><a class="nav-link" href="#contact">Contact</a></li>
         </ul>
       </nav>
@@ -139,7 +146,7 @@
         <span>Explore RAFNA</span>
       </div>
       <a class="mobile-link is-active" href="#top">Home</a>
-      <a class="mobile-link" href="#featured">Shop</a>
+      <a class="mobile-link" href="shop.html">Shop</a>
       <a class="mobile-link" href="#contact">Contact</a>
       <a class="btn btn-navy mobile-panel-cta" href="#" data-whatsapp="Hello RAFNA Investments, I would like to enquire about your products.">
         <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg>
@@ -162,7 +169,7 @@
           <h1 id="hero-title">Sleep Better,<br><span>Live Better</span></h1>
           <p class="hero-description">Premium mattresses, bedding and home essentials for ultimate comfort.</p>
           <div class="hero-actions">
-            <a class="btn btn-gold" href="#featured">
+            <a class="btn btn-gold" href="shop.html">
               Shop Now
               <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg>
             </a>
@@ -278,7 +285,7 @@
       <nav class="footer-links" aria-label="Footer navigation">
         <a href="#top">Home</a>
         <a href="#categories">Categories</a>
-        <a href="#featured">Featured</a>
+        <a href="shop.html">Shop</a>
         <a href="#contact">Contact</a>
       </nav>
       <div class="footer-side">
