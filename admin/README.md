@@ -71,7 +71,7 @@ To make this dashboard production-ready:
 
 The Firebase configuration artifacts are setup requirements, not an active connection. See [`../PRODUCT_EXPERIENCE.md`](../PRODUCT_EXPERIENCE.md) for the implementation and verification summary.
 
-There is no persistent cart, backend checkout or payment processing, sales accounting, payroll, invoices, financial reporting, warehouse inventory or customer order database. The public site offers a temporary in-browser multi-item order-request form that prepares a WhatsApp draft for customer review; the request is not stored or confirmed until RAFNA Investments responds.
+There is no persistent cart, backend checkout or payment processing, sales accounting, payroll, invoices, financial reporting, warehouse inventory or customer order database. The public site offers a minimal in-browser quick-order form that asks for a phone number and pickup/delivery method, then prepares a WhatsApp draft with the selected product and any available quantity. The request is not stored or confirmed until RAFNA Investments responds.
 
 ## Brand assets
 

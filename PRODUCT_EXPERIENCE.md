@@ -19,7 +19,7 @@ A live backend was **not fabricated**. Firebase Auth/Firestore/Storage requireme
   - a prominent **Order** CTA that opens the order-request composer and then WhatsApp;
   - related/recommended products from the same shared catalogue.
 - All product-order buttons display the single word **Order**. Descriptive `aria-label`s and stock-specific WhatsApp messages preserve the underlying behaviour for screen-reader users and shop staff.
-- WhatsApp order drafts include customer details, one or more products, quantity, unit price, line totals, grand total, delivery location, additional instructions, selected size/variant and product-page links.
+- The quick-order form asks only for the customer’s phone number and order method (Shop Pickup or Delivery). It automatically includes the selected product, quantity and any product-page size/variant already chosen. Delivery location is left for WhatsApp; pickup does not ask for an address.
 - Out-of-stock products still prepare restocking enquiries; available-on-request products request availability. Their visible button text remains **Order**, with descriptive accessibility labels and stock-specific message text.
 - The homepage featured cards and search results link to product pages and show stock badges. Category cards link to a pre-filtered shop URL. The hero **Shop Now** CTA and Shop links open `shop.html`; Contact links open the homepage Contact Us section or `contact.html`.
 - The search icon on the shop and product pages focuses the shop's search field; the homepage keeps its existing live search overlay.
@@ -28,10 +28,10 @@ A live backend was **not fabricated**. Firebase Auth/Firestore/Storage requireme
 
 - `js/business-config.js` is the single source of truth for Rafna Investments, phone/WhatsApp `+254 710 565055`, `rafnainvestment@gmail.com`, the Kamkunji/Gikomba address and Google Maps directions URL.
 - Every public page hydrates clickable `tel:`, `mailto:`, directions and WhatsApp links from that config. Contact details appear in the dedicated `contact.html` page, homepage Contact Us section, public footers, mobile menu and product-page support block. The floating WhatsApp support shortcut is visible on desktop and mobile.
-- Product **Order** buttons open a responsive order-request dialog, preloaded with the selected product and product-page options. Customers can add multiple published products, choose sizes/variants, set each quantity, and review per-line prices plus the calculated total.
-- The form collects the customer’s full name, their phone number, delivery location and optional instructions. Submitting generates an encoded `https://wa.me/254710565055?text=...` draft that the customer reviews and sends.
-- For out-of-stock and available-on-request products, the message keeps the existing restock/availability intent and includes the status in the product lines.
-- This is a client-side request composer, not a transaction/order database. Opening WhatsApp does not submit or confirm an order; the customer sends the message and Rafna Investments confirms availability and order details separately. Customer details are not stored by the website.
+- Product **Order** buttons open a responsive quick-order dialog with exactly two customer inputs: phone number and order method (Shop Pickup or Delivery). The selected product, existing quantity (default one) and any already-selected size/variant are summarized and included automatically; no name, email, delivery-address or instruction fields are shown.
+- The form generates an encoded `https://wa.me/254710565055?text=...` draft using the simple order message. Delivery asks the customer to share their location later in WhatsApp; Shop Pickup adds no address prompt.
+- If an existing shopping/cart context supplies multiple items or quantities, the order draft includes them automatically. Out-of-stock and available-on-request products keep their restocking/availability wording.
+- This is a client-side request composer, not a transaction/order database. Opening WhatsApp does not submit or confirm an order; the customer reviews and sends the message, and Rafna Investments confirms availability and order details separately. Order details are not stored by the website.
 - The contact form similarly creates a customer-enquiry draft for WhatsApp review and sending. Phone, email and Google Maps links remain available as alternatives.
 
 ### Combined search and filtering
@@ -75,7 +75,7 @@ The misleading sidebar text “Secure admin session / Supabase Auth ready” was
 - `styles.css` — new shop/product/gallery/spec/stock/form-control CSS with desktop, tablet and mobile breakpoints; no redesign of the homepage.
 - `js/business-config.js` — one centralized source for official name, phone/WhatsApp, email, physical location and directions.
 - `js/site-common.js` — shared responsive pictures, contact hydration, image fallback, WhatsApp URLs, product/shop URL builders, stock badges, CTA helpers, mobile menu and header behaviour.
-- `js/order-flow.js` — multi-product order-request form, price/total calculation and customer-enquiry WhatsApp drafts.
+- `js/order-flow.js` — minimal phone/order-method quick-order form with automatic product/quantity inclusion and customer-enquiry WhatsApp drafts.
 - `js/catalog-seed.js` — single normalized product model, stock statuses, mattress sizes/types, richer seed data and shared WhatsApp/spec/list helpers.
 - `js/content.js` — normalized fallback products with gallery images, numeric prices, specs, sizes/types/variants/keywords, stock status, featured/published flags and links.
 - `js/catalog.js` — local adapter mapping admin records to the same public product shape; related/featured helpers and cross-tab refresh events.
@@ -123,7 +123,7 @@ Source (`http://127.0.0.1:4173`) and production build (`http://127.0.0.1:4174`) 
 - Dist and source both passed the same smoke and admin CRUD checks.
 - Product-order buttons on homepage, shop and product pages remain exactly **Order**; out-of-stock and on-request items keep their descriptive `aria-label`s and stock-specific request messages.
 - Contact/order integration checks on source and dist verified the phone link `tel:+254710565055`, `mailto:rafnainvestment@gmail.com`, Google Maps directions query, every WhatsApp URL targeting `wa.me/254710565055`, and responsive visible floating support buttons.
-- A multi-item test with 2 Orthopaedic Mattresses at KSh 28,500 and 1 Spring Mattress at KSh 22,900 generated line totals of KSh 57,000 and KSh 22,900, with a correct KSh 79,900 grand total. The encoded draft included customer name/phone, size/variant, delivery location and instructions and explicitly said it was not confirmed.
+- Quick-order tests confirmed exactly two customer inputs, automatic product/quantity and selected size/variant inclusion, Shop Pickup without an address, Delivery with location shared later through WhatsApp, and draft text that does not claim confirmation. A simulated existing cart with multiple items retained each supplied product and quantity.
 - Contact form tests verified customer details in the WhatsApp enquiry draft. Mobile contact and order-dialog layouts had no horizontal overflow; the full product/admin regression checks also passed on source and dist.
 
 No React/TypeScript/Firebase connectivity/login/upload tests were run because those layers do not exist in this repository. No Firebase project was created, no connector write/deployment was made, and no credentials were added. The product experience and button-label changes were previously pushed to `arena/966ab413-joy`. The official contact and WhatsApp order-request integration is the current working-tree change and has not yet been committed or pushed.

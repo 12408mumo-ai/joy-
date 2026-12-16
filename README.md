@@ -51,8 +51,8 @@ A discreet **Admin** shield link in the public footer opens the dashboard, and t
 - Homepage search with keyword results, stock badges and links to individual product pages.
 - Combined shop search/filtering by keyword, category, price range, mattress size and mattress type; price/name sorting and clear-all.
 - Dedicated `product.html?id=...` pages with a gallery, detailed description, specifications, sizes, variants, stock state, related products and an order CTA.
-- All product-order buttons say **Order** only. They open an order-request form for customer name/phone, one or more products, per-item quantities, unit/line prices, total, delivery location and instructions.
-- Product-page size/variant selections carry into the order request. The customer reviews the URL-encoded draft in WhatsApp before sending it; availability and order confirmation remain the business’s responsibility.
+- All product-order buttons say **Order** only. The quick-order form asks only for the customer’s phone number and order method (Shop Pickup or Delivery); the selected product and quantity are included automatically when available.
+- Product-page size/variant selections carry into the WhatsApp draft. Delivery location is shared later in WhatsApp; pickup requests no address. The customer reviews and sends the draft; Rafna Investments confirms availability and any order separately.
 - Three stock states: In Stock, Out of Stock and Available on Request. The WhatsApp draft retains stock-aware restock/availability wording.
 - Dedicated `contact.html` with clickable phone, WhatsApp, email and Google Maps directions plus a customer-enquiry form. The homepage and every public footer/product support area reuse the same contact config.
 - Admin add/edit/delete, image/gallery upload, featured/published controls, quick stock updates, sizes, variants, types, keywords and specifications.
