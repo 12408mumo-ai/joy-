@@ -10,6 +10,7 @@
   "use strict";
 
   const utils = window.RAFNA_PRODUCT_UTILS;
+  const business = window.RAFNA_BUSINESS || {};
   const imageWidths = [160, 400, 800];
 
   const qs = (selector, scope = document) => scope.querySelector(selector);
@@ -64,11 +65,39 @@
   }
 
   function whatsappUrl(message) {
-    const content = window.RAFNA_CONTENT || { whatsapp: {} };
-    const text = message || content.whatsapp.defaultMessage || "Hello RAFNA Investments.";
-    const phone = String(content.whatsapp.number || "").replace(/\D/g, "");
-    const base = phone ? `https://wa.me/${phone}` : "https://api.whatsapp.com/send";
+    const businessName = business.name || "Rafna Investments";
+    const rawMessage = String(message || "I would like to enquire about your products.").trim();
+    const text = /^hello\s+/i.test(rawMessage)
+      ? rawMessage.replace(/^hello\s+RAFNA Investments/i, `Hello ${businessName}`)
+      : `Hello ${businessName},\n\n${rawMessage}`;
+    const base = business.whatsapp?.url || "https://wa.me/";
     return `${base}?text=${encodeURIComponent(text)}`;
+  }
+
+  function hydrateBusinessInfo(scope = document) {
+    if (business.name) {
+      qsa("[data-business-name]", scope).forEach((element) => {
+        element.textContent = business.name;
+      });
+    }
+    qsa("[data-business-phone]", scope).forEach((link) => {
+      if (!business.phone) return;
+      link.href = business.phone.href;
+      const label = qs("[data-business-phone-text]", link);
+      if (label) label.textContent = business.phone.display;
+    });
+    qsa("[data-business-email]", scope).forEach((link) => {
+      if (!business.email) return;
+      link.href = `mailto:${business.email}`;
+      const label = qs("[data-business-email-text]", link);
+      if (label) label.textContent = business.email;
+    });
+    qsa("[data-business-location]", scope).forEach((link) => {
+      if (!business.location || !business.directionsUrl) return;
+      link.href = business.directionsUrl;
+      const label = qs("[data-business-location-text]", link);
+      if (label) label.textContent = business.location;
+    });
   }
 
   function hydrateWhatsAppLinks(scope = document) {
@@ -186,6 +215,7 @@
 
   function initCommon() {
     attachImageFallback();
+    hydrateBusinessInfo();
     hydrateWhatsAppLinks();
 
     if (menuToggle) {
@@ -235,6 +265,7 @@
     thumbnailImage,
     responsivePicture,
     whatsappUrl,
+    hydrateBusinessInfo,
     hydrateWhatsAppLinks,
     productUrl,
     shopUrl,

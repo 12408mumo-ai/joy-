@@ -66,6 +66,7 @@ export default defineConfig({
         main: path.resolve(process.cwd(), "index.html"),
         shop: path.resolve(process.cwd(), "shop.html"),
         product: path.resolve(process.cwd(), "product.html"),
+        contact: path.resolve(process.cwd(), "contact.html"),
         admin: path.resolve(process.cwd(), "admin/index.html")
       }
     }

@@ -20,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-Vite builds the homepage, shop, product pages and admin dashboard into the git-ignored `dist/` directory. It minifies the stylesheets, emits hashed assets and minifies the classic JavaScript files while preserving their paths and execution order. The output uses relative asset URLs, so it works from a domain root or a subdirectory, and it copies only the runtime-generated optimized image variants. See [`PERFORMANCE.md`](PERFORMANCE.md) for the audit, optimizations and Lighthouse results.
+Vite builds the homepage, shop, product pages, contact page and admin dashboard into the git-ignored `dist/` directory. It minifies the stylesheets, emits hashed assets and minifies the classic JavaScript files while preserving their paths and execution order. The output uses relative asset URLs, so it works from a domain root or a subdirectory, and it copies only the runtime-generated optimized image variants. See [`PERFORMANCE.md`](PERFORMANCE.md) for the audit, optimizations and Lighthouse results.
 
 The catalogue admin dashboard is available at `http://localhost:4173/admin/`. See [`admin/README.md`](admin/README.md) for its screens, demo data and local-storage behaviour. See [`firebase/README.md`](firebase/README.md) for required Firebase setup and the code changes needed to replace the demo backend.
 
@@ -37,10 +37,11 @@ A discreet **Admin** shield link in the public footer opens the dashboard, and t
 
 ## Editable content
 
-- [`js/content.js`](js/content.js) contains the fallback product/category data and WhatsApp configuration.
+- [`js/content.js`](js/content.js) contains replaceable fallback product/category data.
+- [`js/business-config.js`](js/business-config.js) is the single source for Rafna Investments’ official phone/WhatsApp number, email, location, Maps directions URL and business name.
 - [`js/catalog-seed.js`](js/catalog-seed.js) contains the shared normalized product model, stock statuses, mattress sizes/types and WhatsApp message helpers.
 - [`js/catalog.js`](js/catalog.js) reads the admin catalogue from the same-origin local demo store, so custom categories, gallery images, prices, options, featured flags and stock updates appear across the homepage, shop and product pages. Public pages update automatically when the admin dashboard is open in another tab.
-- The WhatsApp business number is intentionally blank in `js/content.js`. Add it in international format, digits only, before launch (for example, `2547XXXXXXXX`). Until then, buttons open WhatsApp's share flow with a prefilled enquiry message.
+- All WhatsApp buttons and order/enquiry drafts route through the official `https://wa.me/254710565055` destination generated from `js/business-config.js`.
 - All displayed prices are **sample placeholders for the layout**, not verified RAFNA Investments prices.
 - Replace the photorealistic demonstration photography in `assets/images/` with the business's own product photographs before publishing, then regenerate the responsive AVIF/WebP derivatives in `assets/images/optimized/`.
 
@@ -50,19 +51,20 @@ A discreet **Admin** shield link in the public footer opens the dashboard, and t
 - Homepage search with keyword results, stock badges and links to individual product pages.
 - Combined shop search/filtering by keyword, category, price range, mattress size and mattress type; price/name sorting and clear-all.
 - Dedicated `product.html?id=...` pages with a gallery, detailed description, specifications, sizes, variants, stock state, related products and an order CTA.
-- All product-order buttons say **Order** only, while their `aria-label`s and WhatsApp messages remain stock-aware.
-- WhatsApp order messages include product name, selected size/variant, KSh price and the current product-page URL.
-- Three stock states: In Stock, Out of Stock and Available on Request. Out-of-stock products replace normal ordering with a restocking enquiry behind the same **Order** button label.
+- All product-order buttons say **Order** only. They open an order-request form for customer name/phone, one or more products, per-item quantities, unit/line prices, total, delivery location and instructions.
+- Product-page size/variant selections carry into the order request. The customer reviews the URL-encoded draft in WhatsApp before sending it; availability and order confirmation remain the business’s responsibility.
+- Three stock states: In Stock, Out of Stock and Available on Request. The WhatsApp draft retains stock-aware restock/availability wording.
+- Dedicated `contact.html` with clickable phone, WhatsApp, email and Google Maps directions plus a customer-enquiry form. The homepage and every public footer/product support area reuse the same contact config.
 - Admin add/edit/delete, image/gallery upload, featured/published controls, quick stock updates, sizes, variants, types, keywords and specifications.
 - Horizontally scrollable category cards and two-column product cards on mobile.
-- Floating WhatsApp button on mobile.
+- Floating WhatsApp support shortcut on desktop and mobile.
 - Reduced-motion and keyboard-focus support.
 - Synchronized 10-second colour cycle between the public site and admin dashboard.
 - Responsive AVIF/WebP images, explicit dimensions, lazy below-the-fold loading, prioritized hero delivery and image-load fallbacks.
 
 ## Current stack and Firebase status
 
-The repository is **static HTML/CSS/vanilla JS**; Vite is only the build tool. There is no React/TypeScript source, Firebase SDK dependency, Auth screen, Firestore query or Cloud Storage upload in the runtime. Catalogue records are stored in `localStorage` under `rafna-admin-catalog-v1`. The product experience was implemented in this existing architecture rather than rebuilding the site or pretending that a live backend exists.
+The repository is **static HTML/CSS/vanilla JS**; Vite is only the build tool. There is no React/TypeScript source, Firebase SDK dependency, Auth screen, Firestore query or Cloud Storage upload in the runtime. Catalogue records are stored in `localStorage` under `rafna-admin-catalog-v1`. Product browsing and customer order/enquiry drafts run in the browser; order details are not stored or confirmed by a backend. WhatsApp opens a prefilled draft for the customer to review and send, and Rafna Investments confirms the order separately. The experience uses this existing architecture rather than rebuilding the site or pretending that a live backend exists.
 
 The [`firebase/`](firebase/) directory contains deployment-ready Firestore/Storage rules, composite indexes, Hosting cache headers, a web-config example and [`firebase/README.md`](firebase/README.md). These are setup artifacts, not an active connection. Firebase Auth, Firestore, Storage and an admin custom claim must still be configured and the browser data layer replaced before production. See the final section of [`PRODUCT_EXPERIENCE.md`](PRODUCT_EXPERIENCE.md) for the exact remaining steps.
 
@@ -71,12 +73,15 @@ The [`firebase/`](firebase/) directory contains deployment-ready Firestore/Stora
 - `index.html` — preserved semantic homepage with featured products and search.
 - `shop.html` — combined search/filter/sort catalogue.
 - `product.html` — dynamic `?id=` product detail page.
+- `contact.html` — official business contact details and customer enquiry form.
 - `admin/index.html` — catalogue management dashboard.
 - `styles.css` — desktop, tablet and mobile responsive design system.
-- `js/content.js` — replaceable fallback product data and WhatsApp configuration.
-- `js/site-common.js` — shared public rendering, links, stock labels and WhatsApp helpers.
+- `js/content.js` — replaceable fallback product data.
+- `js/business-config.js` — centralized public business contact and directions details.
+- `js/site-common.js` — shared public rendering, contact hydration, links, stock labels and WhatsApp helpers.
+- `js/order-flow.js` — multi-product order-request composer and customer enquiry-to-WhatsApp flow.
 - `js/app.js` — homepage card rendering, navigation, search and menu behaviour.
-- `js/shop.js` and `js/product.js` — shop and product-page interactions.
+- `js/shop.js`, `js/product.js` and `contact.html` — shop, product and contact-page interactions.
 - `js/catalog.js` — adapter that maps admin catalogue records to the public shape.
 - `js/catalog-seed.js` — shared catalogue configuration, normalization helpers and demo seed.
 - `index.html` and `admin/index.html` — inline synchronized navy/champagne and forest-green/champagne/ivory colour cycle, avoiding a blocking theme-script request.

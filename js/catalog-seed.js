@@ -323,14 +323,15 @@ window.RAFNA_ADMIN_SEED = {
     const variant = settings.variant ? ` Variant: ${settings.variant}.` : "";
     const link = settings.pageUrl ? ` Product page: ${settings.pageUrl}` : "";
     const mode = settings.mode || (isOutOfStock(normalized) ? "restock" : isOnRequest(normalized) ? "request" : "order");
+    const businessName = window.RAFNA_BUSINESS?.name || "Rafna Investments";
 
     if (mode === "restock") {
-      return `Hello RAFNA Investments, I would like to enquire about restocking the ${normalized.name} (${price}).${link}`;
+      return `Hello ${businessName}, I would like to enquire about restocking the ${normalized.name} (${price}).${link}`;
     }
     if (mode === "request") {
-      return `Hello RAFNA Investments, I would like to request availability for the ${normalized.name} (${price}).${size}${variant}${link}`;
+      return `Hello ${businessName}, I would like to request availability for the ${normalized.name} (${price}).${size}${variant}${link}`;
     }
-    return `Hello RAFNA Investments, I would like to order the ${normalized.name} (${price}).${size}${variant}${link}`;
+    return `Hello ${businessName}, I would like to order the ${normalized.name} (${price}).${size}${variant}${link}`;
   }
 
   window.RAFNA_PRODUCT_UTILS = {

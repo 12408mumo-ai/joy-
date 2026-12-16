@@ -1,16 +1,8 @@
 /*
- * Fallback homepage content.
- * js/catalog.js replaces the catalogue arrays below with admin-managed records
- * when a local demo catalogue is available. Product names, images and prices
- * are visual placeholders for this design.
- * Add the business WhatsApp number in international format (digits only) when available.
+ * Fallback homepage content. Product names, images and prices are editable demo
+ * data; official business contact details live in js/business-config.js.
  */
 window.RAFNA_CONTENT = {
-  whatsapp: {
-    number: "",
-    defaultMessage: "Hello RAFNA Investments, I would like to enquire about your products."
-  },
-
   categories: [
     {
       id: "mattresses",

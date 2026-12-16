@@ -115,7 +115,7 @@ Vite emits expected nonfatal warnings that classic `<script>` files cannot be bu
 - Hero: AVIF `hero-bedroom-1024-…avif`, `fetchpriority="high"`, zero image preloads, LCP-discovery insight score **1**.
 - Cards: 4 category and 4 product `<picture>` elements; mobile selected 400px AVIF category variants; all images had explicit dimensions; all below-fold card images were lazy; no broken-image fallbacks on a clean load.
 - Public page did not request any `admin/js/*` script or `js/theme.js`; the shared `js/catalog-seed.js` did load.
-- WhatsApp product link retained the prefilled `https://api.whatsapp.com/send?...` ordering flow.
+- At the time of this performance audit, the WhatsApp product link used a prefilled `https://api.whatsapp.com/send?...` flow. The current order-request flow uses the centralized official `https://wa.me/254710565055` destination; see [`js/business-config.js`](js/business-config.js).
 - Custom category and product appeared on the public site with formatted sample price `KSh 9,999`; search returned `Performance Quilt`; admin routes returned `Dashboard`, `Products`, `Add New Product` and `Product Categories`.
 - A deliberately missing product image triggered the inline SVG fallback. The expected 404/console message for that deliberate test was the only HTTP/console error; normal public/admin pages had **no HTTP errors, no non-aborted request failures and no page errors**.
 - No horizontal overflow in 15 viewport/page combinations.

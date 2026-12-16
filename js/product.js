@@ -6,7 +6,7 @@
   const catalog = window.RAFNA_CATALOG;
   if (!site || !utils || !catalog) return;
 
-  const { qs, escapeHtml, icon, responsivePicture, optimizedImage, stockBadge, productCta, hydrateWhatsAppLinks } = site;
+  const { qs, escapeHtml, icon, responsivePicture, optimizedImage, stockBadge, productCta, hydrateBusinessInfo, hydrateWhatsAppLinks } = site;
   const detail = qs("#product-detail");
   const relatedSection = qs("#related-section");
   const relatedGrid = qs("#related-products");
@@ -81,7 +81,7 @@
     if (utils.isOnRequest(product)) {
       return '<p class="stock-note">Available on request. Send an enquiry and we will confirm availability and lead time.</p>';
     }
-    return '<p class="stock-note">Ready to order. Choose your options and we will confirm your order on WhatsApp.</p>';
+    return '<p class="stock-note">This opens a WhatsApp order request for your review. Rafna Investments will confirm availability and your order details.</p>';
   }
 
   function renderGallery(product) {
@@ -122,6 +122,10 @@
     const isOrder = cta.kind === "order";
     button.className = `btn ${isOrder ? "btn-gold" : "btn-outline"} product-whatsapp-btn is-${cta.kind}`;
     button.setAttribute("data-whatsapp", cta.message);
+    button.setAttribute("data-order-trigger", "");
+    button.setAttribute("data-order-product-id", product.id);
+    button.setAttribute("data-order-size", qs("#product-size")?.value || "");
+    button.setAttribute("data-order-variant", qs("#product-variant")?.value || "");
     button.setAttribute("aria-label", cta.ariaLabel || `Order ${product.name} on WhatsApp`);
     button.innerHTML = `${icon("whatsapp")}<span>${escapeHtml(cta.label)}</span>`;
     hydrateWhatsAppLinks(button.parentElement || document);
@@ -186,6 +190,14 @@
             <a class="btn btn-gold product-whatsapp-btn" id="product-whatsapp" href="#">${icon("whatsapp")}<span>Order</span></a>
             ${stockNote(normalized)}
           </div>
+          <div class="product-support" aria-label="Customer support">
+            <p>Need help before ordering?</p>
+            <div class="product-support-links">
+              <a data-business-phone href="tel:" aria-label="Call Rafna Investments"><span data-business-phone-text></span></a>
+              <a data-whatsapp="I have a question about ${escapeHtml(normalized.name)}." href="#" aria-label="Ask Rafna Investments about ${escapeHtml(normalized.name)}">WhatsApp support</a>
+              <a data-business-location href="#" target="_blank" rel="noopener noreferrer"><span data-business-location-text></span><span>Get directions</span></a>
+            </div>
+          </div>
           <div class="product-specs">
             <h2>Product specifications</h2>
             ${specsHtml(normalized)}
@@ -199,6 +211,7 @@
     updateCta(normalized);
     qs("#product-size")?.addEventListener("change", () => updateCta(normalized));
     qs("#product-variant")?.addEventListener("change", () => updateCta(normalized));
+    hydrateBusinessInfo(detail);
     hydrateWhatsAppLinks(detail);
   }
 

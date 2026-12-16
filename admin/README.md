@@ -71,7 +71,7 @@ To make this dashboard production-ready:
 
 The Firebase configuration artifacts are setup requirements, not an active connection. See [`../PRODUCT_EXPERIENCE.md`](../PRODUCT_EXPERIENCE.md) for the implementation and verification summary.
 
-No shopping cart, checkout, payments, sales accounting, payroll, invoices, financial reports, warehouse inventory or customer order database features are included. Customers continue to order directly through WhatsApp from the public website.
+There is no persistent cart, backend checkout or payment processing, sales accounting, payroll, invoices, financial reporting, warehouse inventory or customer order database. The public site offers a temporary in-browser multi-item order-request form that prepares a WhatsApp draft for customer review; the request is not stored or confirmed until RAFNA Investments responds.
 
 ## Brand assets
 

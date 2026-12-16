@@ -80,7 +80,7 @@
             kind: "order",
             label: "Order",
             ariaLabel: `Order ${normalized.name} on WhatsApp`,
-            message: `Hello RAFNA Investments, I would like to order the ${normalized.name}.`,
+            message: `Hello ${window.RAFNA_BUSINESS?.name || "Rafna Investments"}, I would like to order the ${normalized.name}.`,
             pageUrl: productUrl(normalized.id)
           };
 

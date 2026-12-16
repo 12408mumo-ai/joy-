@@ -58,10 +58,12 @@
   })();
   </script>
   <link rel="stylesheet" href="styles.css">
+  <script src="js/business-config.js" defer></script>
   <script src="js/catalog-seed.js" defer></script>
   <script src="js/content.js" defer></script>
   <script src="js/site-common.js" defer></script>
   <script src="js/catalog.js" defer></script>
+  <script src="js/order-flow.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -129,7 +131,7 @@
         <button class="icon-btn search-trigger" type="button" aria-label="Search products" aria-haspopup="dialog" aria-controls="search-overlay">
           <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
         </button>
-        <a class="btn btn-navy header-whatsapp" href="#" data-whatsapp="Hello RAFNA Investments, I would like to enquire about your products.">
+        <a class="btn btn-navy header-whatsapp" href="#" data-whatsapp="Hello Rafna Investments, I would like to enquire about your products.">
           <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg>
           WhatsApp
         </a>
@@ -148,7 +150,8 @@
       <a class="mobile-link is-active" href="#top">Home</a>
       <a class="mobile-link" href="shop.html">Shop</a>
       <a class="mobile-link" href="#contact">Contact</a>
-      <a class="btn btn-navy mobile-panel-cta" href="#" data-whatsapp="Hello RAFNA Investments, I would like to enquire about your products.">
+      <a class="mobile-link mobile-phone-link" data-business-phone href="tel:" aria-label="Call Rafna Investments"><span>Call </span><span data-business-phone-text></span></a>
+      <a class="btn btn-navy mobile-panel-cta" href="#" data-whatsapp="Hello Rafna Investments, I would like to enquire about your products.">
         <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg>
         Chat on WhatsApp
       </a>
@@ -173,7 +176,7 @@
               Shop Now
               <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg>
             </a>
-            <a class="btn btn-outline-white" href="#" data-whatsapp="Hello RAFNA Investments, I would like to place an order.">
+            <a class="btn btn-outline-white" href="#" data-whatsapp="I would like to place an order." data-order-trigger aria-label="Start an order request">
               <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg>
               Order on WhatsApp
             </a>
@@ -237,7 +240,7 @@
       </div>
     </section>
 
-    <section class="promo" id="contact" aria-labelledby="promo-title">
+    <section class="promo" id="sleep-promo" aria-labelledby="promo-title">
       <div class="container promo-inner">
         <div class="promo-illustration" aria-hidden="true">
           <svg viewBox="0 0 180 120" fill="none">
@@ -255,17 +258,55 @@
           <h2 id="promo-title">Upgrade Your Sleep Today</h2>
           <p>Quality. Comfort. Affordability.</p>
         </div>
-        <a class="btn btn-gold promo-cta" href="#" data-whatsapp="Hello RAFNA Investments, I would like help choosing the right mattress and bedding.">
+        <a class="btn btn-gold promo-cta" href="#" data-whatsapp="Hello Rafna Investments, I would like help choosing the right mattress and bedding.">
           <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg>
           Chat on WhatsApp
         </a>
       </div>
     </section>
 
+    <section class="section contact-home-section" id="contact" aria-labelledby="contact-title">
+      <div class="container">
+        <div class="section-head contact-home-head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> Here to help</p>
+            <h2 id="contact-title">Contact Rafna Investments</h2>
+          </div>
+          <p class="section-intro">Questions about a product or delivery? Reach our team using the official contact details below.</p>
+        </div>
+        <div class="contact-info-grid">
+          <article class="contact-info-card">
+            <span class="contact-info-label">Call us</span>
+            <a data-business-phone href="tel:" aria-label="Call Rafna Investments"><span data-business-phone-text></span></a>
+            <p>Tap to call our customer support team.</p>
+          </article>
+          <article class="contact-info-card">
+            <span class="contact-info-label">WhatsApp</span>
+            <a data-whatsapp="I have a question about RAFNA Investments products or delivery." href="#" aria-label="Chat with Rafna Investments on WhatsApp">Chat with us</a>
+            <p>Orders and enquiries go to our official business number.</p>
+          </article>
+          <article class="contact-info-card">
+            <span class="contact-info-label">Email</span>
+            <a data-business-email href="mailto:"><span data-business-email-text></span></a>
+            <p>Send us a message from your email application.</p>
+          </article>
+          <article class="contact-info-card">
+            <span class="contact-info-label">Visit us</span>
+            <a data-business-location href="#" target="_blank" rel="noopener noreferrer"><span data-business-location-text></span><span class="contact-directions">Get directions</span></a>
+            <p>Tap for Google Maps directions to our location.</p>
+          </article>
+        </div>
+        <div class="contact-home-action">
+          <p>Prefer to write out your enquiry? Use our contact form.</p>
+          <a class="btn btn-navy" href="contact.html">Contact us</a>
+        </div>
+      </div>
+    </section>
+
     <section class="about-strip" id="about" aria-label="About RAFNA Investments">
       <div class="container about-inner">
         <svg class="icon about-pin" aria-hidden="true"><use href="#icon-pin"></use></svg>
-        <p><strong>RAFNA Investments</strong> — mattresses, bedding and household products in Kamkunji, Nairobi, Kenya.</p>
+        <p><strong data-business-name>Rafna Investments</strong> — mattresses, bedding and household products in <a data-business-location href="#" target="_blank" rel="noopener noreferrer"><span data-business-location-text></span> · Get directions</a>.</p>
       </div>
     </section>
   </main>
@@ -288,13 +329,18 @@
         <a href="shop.html">Shop</a>
         <a href="#contact">Contact</a>
       </nav>
+      <address class="footer-contact-info" aria-label="Contact Rafna Investments">
+        <a data-business-phone href="tel:" aria-label="Call Rafna Investments"><span class="footer-contact-label">Phone</span><span data-business-phone-text></span></a>
+        <a data-business-email href="mailto:" aria-label="Email Rafna Investments"><span class="footer-contact-label">Email</span><span data-business-email-text></span></a>
+        <a data-business-location href="#" target="_blank" rel="noopener noreferrer" aria-label="Get directions to Rafna Investments"><span class="footer-contact-label">Visit</span><span data-business-location-text></span><span class="footer-direction-label">Get directions</span></a>
+      </address>
       <div class="footer-side">
         <picture>
           <source type="image/avif" srcset="assets/brand/optimized/rafna-r-mark-160.avif 160w, assets/brand/optimized/rafna-r-mark-320.avif 320w" sizes="70px">
           <source type="image/webp" srcset="assets/brand/optimized/rafna-r-mark-160.webp 160w, assets/brand/optimized/rafna-r-mark-320.webp 320w" sizes="70px">
           <img class="footer-mark" src="assets/brand/optimized/rafna-r-mark-320.webp" alt="" width="320" height="207" loading="lazy" decoding="async">
         </picture>
-        <p class="copyright">© <span id="year">2026</span> RAFNA Investments.</p>
+        <p class="copyright">© <span id="year">2026</span> <span data-business-name>Rafna Investments</span>.</p>
         <figure class="admin-access-figure">
           <a class="admin-access" href="admin/" aria-label="Open RAFNA admin dashboard" title="Admin dashboard">
             <span class="admin-access-icon"><svg class="icon icon-small" aria-hidden="true"><use href="#icon-shield"></use></svg></span>
@@ -305,7 +351,7 @@
     </div>
   </footer>
 
-  <a class="floating-whatsapp" href="#" data-whatsapp="Hello RAFNA Investments, I would like to place an order." aria-label="Order on WhatsApp">
+  <a class="floating-whatsapp" href="#" data-whatsapp="I have a customer enquiry about products or delivery." aria-label="WhatsApp Rafna Investments customer support">
     <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg>
   </a>
 
