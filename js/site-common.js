@@ -117,12 +117,18 @@
       size: settings.size,
       variant: settings.variant
     });
-    const labels = {
-      order: settings.compact ? "Order Now" : "Order via WhatsApp",
-      restock: settings.compact ? "Restock enquiry" : "Enquire about restocking",
-      request: settings.compact ? "Request" : "Request availability"
+    const ariaLabels = {
+      order: `Order ${normalized.name} on WhatsApp`,
+      restock: `Send a restocking enquiry for ${normalized.name} on WhatsApp`,
+      request: `Request availability for ${normalized.name} on WhatsApp`
     };
-    return { kind: mode, label: labels[mode], message, pageUrl };
+    return {
+      kind: mode,
+      label: "Order",
+      ariaLabel: ariaLabels[mode] || `Order ${normalized.name} on WhatsApp`,
+      message,
+      pageUrl
+    };
   }
 
   function attachImageFallback() {

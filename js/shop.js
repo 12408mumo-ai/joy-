@@ -166,7 +166,7 @@
           <a class="btn ${isOrder ? "btn-navy" : "btn-outline"} product-order is-${cta.kind}"
              href="#"
              data-whatsapp="${escapeHtml(cta.message)}"
-             aria-label="${escapeHtml(cta.label)} for ${escapeHtml(product.name)} on WhatsApp">
+             aria-label="${escapeHtml(cta.ariaLabel || `Order ${product.name} on WhatsApp`)}">
             ${icon("whatsapp")}
             <span>${escapeHtml(cta.label)}</span>
           </a>

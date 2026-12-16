@@ -50,8 +50,9 @@ A discreet **Admin** shield link in the public footer opens the dashboard, and t
 - Homepage search with keyword results, stock badges and links to individual product pages.
 - Combined shop search/filtering by keyword, category, price range, mattress size and mattress type; price/name sorting and clear-all.
 - Dedicated `product.html?id=...` pages with a gallery, detailed description, specifications, sizes, variants, stock state, related products and an order CTA.
+- All product-order buttons say **Order** only, while their `aria-label`s and WhatsApp messages remain stock-aware.
 - WhatsApp order messages include product name, selected size/variant, KSh price and the current product-page URL.
-- Three stock states: In Stock, Out of Stock and Available on Request. Out-of-stock products replace normal ordering with a restocking enquiry.
+- Three stock states: In Stock, Out of Stock and Available on Request. Out-of-stock products replace normal ordering with a restocking enquiry behind the same **Order** button label.
 - Admin add/edit/delete, image/gallery upload, featured/published controls, quick stock updates, sizes, variants, types, keywords and specifications.
 - Horizontally scrollable category cards and two-column product cards on mobile.
 - Floating WhatsApp button on mobile.

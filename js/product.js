@@ -122,7 +122,7 @@
     const isOrder = cta.kind === "order";
     button.className = `btn ${isOrder ? "btn-gold" : "btn-outline"} product-whatsapp-btn is-${cta.kind}`;
     button.setAttribute("data-whatsapp", cta.message);
-    button.setAttribute("aria-label", `${cta.label} for ${product.name} on WhatsApp`);
+    button.setAttribute("aria-label", cta.ariaLabel || `Order ${product.name} on WhatsApp`);
     button.innerHTML = `${icon("whatsapp")}<span>${escapeHtml(cta.label)}</span>`;
     hydrateWhatsAppLinks(button.parentElement || document);
   }
@@ -183,7 +183,7 @@
           <p class="product-detail-description">${escapeHtml(normalized.description)}</p>
           ${optionsHtml(normalized)}
           <div class="product-order-panel">
-            <a class="btn btn-gold product-whatsapp-btn" id="product-whatsapp" href="#">${icon("whatsapp")}<span>Order via WhatsApp</span></a>
+            <a class="btn btn-gold product-whatsapp-btn" id="product-whatsapp" href="#">${icon("whatsapp")}<span>Order</span></a>
             ${stockNote(normalized)}
           </div>
           <div class="product-specs">

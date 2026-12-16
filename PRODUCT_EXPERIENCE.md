@@ -16,10 +16,11 @@ A live backend was **not fabricated**. Firebase Auth/Firestore/Storage requireme
   - a responsive main image plus thumbnail gallery using AVIF/WebP variants;
   - specifications and selectable sizes/variants;
   - an explicit stock badge and stock-specific guidance;
-  - a prominent **Order via WhatsApp** CTA;
+  - a prominent **Order** CTA linking to WhatsApp;
   - related/recommended products from the same shared catalogue.
+- All product-order buttons display the single word **Order**. Descriptive `aria-label`s and stock-specific WhatsApp messages preserve the underlying behaviour for screen-reader users and shop staff.
 - WhatsApp order messages include the product name, selected size, selected variant, KSh price and the absolute product-page URL.
-- Out-of-stock products replace normal ordering with **Enquire about restocking** and a restocking-enquiry message. Available-on-request products use **Request availability** and an availability-enquiry message.
+- Out-of-stock products still replace normal ordering with a restocking-enquiry message; available-on-request products still send an availability-enquiry message. Their visible button text remains **Order**, with descriptive accessibility labels.
 - The homepage featured cards and search results now link to product pages and show stock badges. Category cards link to a pre-filtered shop URL. The hero **Shop Now** CTA and the Home/Shop/Contact Shop links open `shop.html`.
 - The search icon on the shop and product pages focuses the shop's search field; the homepage keeps its existing live search overlay.
 
@@ -107,8 +108,9 @@ Source (`http://127.0.0.1:4173`) and production build (`http://127.0.0.1:4174`) 
 - Product pages now include a stable loading skeleton and reserved content height; the dynamically rendered gallery/specifications and related section no longer shift the footer.
 - Dist Lighthouse mobile performance after the product changes: homepage **100** (FCP 1.1s, LCP 1.4s, TBT 0ms, CLS 0, 206 KiB), shop **100** (FCP 1.1s, LCP 1.1s, TBT 0ms, CLS 0, 166 KiB), product **100** (FCP 1.0s, LCP 1.7s, TBT 0ms, CLS 0, 173 KiB).
 - Dist and source both passed the same smoke and admin CRUD checks.
+- After the button-label change, source and dist checks confirmed all homepage, shop and product-detail CTA labels are exactly **Order**; out-of-stock and on-request buttons retain descriptive `aria-label`s and stock-specific WhatsApp messages.
 
-No React/TypeScript/Firebase connectivity/login/upload tests were run because those layers do not exist in this repository. No Firebase project was created, no connector write/deployment was made, and no credentials were added. The work is saved in the working tree on `arena/966ab413-joy`; no commit or push was made for this task.
+No React/TypeScript/Firebase connectivity/login/upload tests were run because those layers do not exist in this repository. No Firebase project was created, no connector write/deployment was made, and no credentials were added. The product experience was committed as `172584f` and pushed to `arena/966ab413-joy`; the later button-label change was committed and pushed afterwards.
 
 ## Firebase changes required and remaining configuration
 

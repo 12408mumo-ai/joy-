@@ -76,7 +76,13 @@
           : [image];
         const cta = site?.productCta
           ? site.productCta(normalized, { compact: true })
-          : { kind: "order", label: "Order Now", message: `Hello RAFNA Investments, I would like to order the ${normalized.name}.`, pageUrl: productUrl(normalized.id) };
+          : {
+            kind: "order",
+            label: "Order",
+            ariaLabel: `Order ${normalized.name} on WhatsApp`,
+            message: `Hello RAFNA Investments, I would like to order the ${normalized.name}.`,
+            pageUrl: productUrl(normalized.id)
+          };
 
         return {
           ...normalized,
@@ -88,6 +94,7 @@
           href: productUrl(normalized.id),
           message: cta.message,
           orderLabel: cta.label,
+          orderAriaLabel: cta.ariaLabel || `Order ${normalized.name} on WhatsApp`,
           ctaKind: cta.kind,
           keywords: utils.productKeywords(normalized, categoryName)
         };
