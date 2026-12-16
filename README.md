@@ -45,7 +45,7 @@ A discreet **Admin** shield link in the public footer opens the dashboard, and t
 
 ## Included interactions
 
-- Desktop navigation dropdowns and mobile slide-down menu.
+- Simple Home / Shop / Contact navigation on desktop and a matching mobile slide-down menu.
 - Search dialog with product/category filtering and jump-to-result scrolling.
 - WhatsApp ordering links with prefilled messages.
 - Horizontally scrollable category cards and two-column product cards on mobile.

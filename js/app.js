@@ -131,42 +131,6 @@
     }
   }
 
-  /* Desktop dropdowns */
-  const dropdowns = qsa("[data-dropdown]");
-
-  function closeDropdowns(except) {
-    dropdowns.forEach((dropdown) => {
-      if (dropdown === except) return;
-      dropdown.classList.remove("is-open");
-      const toggle = qs(".dropdown-toggle", dropdown);
-      if (toggle) toggle.setAttribute("aria-expanded", "false");
-    });
-  }
-
-  dropdowns.forEach((dropdown) => {
-    const toggle = qs(".dropdown-toggle", dropdown);
-    if (!toggle) return;
-
-    toggle.addEventListener("click", (event) => {
-      event.stopPropagation();
-      const willOpen = !dropdown.classList.contains("is-open");
-      closeDropdowns(dropdown);
-      dropdown.classList.toggle("is-open", willOpen);
-      toggle.setAttribute("aria-expanded", String(willOpen));
-    });
-
-    dropdown.addEventListener("mouseenter", () => toggle.setAttribute("aria-expanded", "true"));
-    dropdown.addEventListener("mouseleave", () => {
-      if (!dropdown.classList.contains("is-open")) toggle.setAttribute("aria-expanded", "false");
-    });
-    dropdown.addEventListener("focusin", () => toggle.setAttribute("aria-expanded", "true"));
-    qsa("a", dropdown).forEach((link) => link.addEventListener("click", () => closeDropdowns()));
-  });
-
-  document.addEventListener("click", (event) => {
-    if (!event.target.closest("[data-dropdown]")) closeDropdowns();
-  });
-
   /* Mobile menu */
   const header = qs(".site-header");
   const menuToggle = qs(".menu-toggle");
@@ -175,7 +139,6 @@
 
   function openMenu() {
     if (!mobilePanel || !menuToggle) return;
-    closeDropdowns();
     mobilePanel.hidden = false;
     if (menuScrim) menuScrim.hidden = false;
     document.body.classList.add("menu-open");
@@ -264,7 +227,6 @@
   function openSearch() {
     if (!searchOverlay || !searchTrigger || !searchInput) return;
     closeMenu();
-    closeDropdowns();
     lastFocusedElement = document.activeElement;
     searchOverlay.hidden = false;
     document.body.classList.add("search-open");
@@ -310,7 +272,6 @@
     if (event.key === "Escape") {
       closeSearch(true);
       closeMenu(true);
-      closeDropdowns();
       return;
     }
 
