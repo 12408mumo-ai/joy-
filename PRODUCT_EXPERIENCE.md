@@ -21,13 +21,13 @@ A live backend was **not fabricated**. Firebase Auth/Firestore/Storage requireme
 - All product-order buttons display the single word **Order**. Descriptive `aria-label`s and stock-specific WhatsApp messages preserve the underlying behaviour for screen-reader users and shop staff.
 - The quick-order form asks only for the customer’s phone number and order method (Shop Pickup or Delivery). It automatically includes the selected product, quantity and any product-page size/variant already chosen. Delivery location is left for WhatsApp; pickup does not ask for an address.
 - Out-of-stock products still prepare restocking enquiries; available-on-request products request availability. Their visible button text remains **Order**, with descriptive accessibility labels and stock-specific message text.
-- The homepage featured cards and search results link to product pages and show stock badges. Category cards link to a pre-filtered shop URL. The hero **Shop Now** CTA and Shop links open `shop.html`; Contact links open the homepage Contact Us section or `contact.html`.
+- The homepage featured cards and search results link to product pages and show stock badges. Category cards link to a pre-filtered shop URL. The hero **Shop Now** CTA and Shop links open `shop.html`; Contact links open `contact.html`.
 - The search icon on the shop and product pages focuses the shop's search field; the homepage keeps its existing live search overlay.
 
 ### Official contact information and order requests
 
 - `js/business-config.js` is the single source of truth for Rafna Investments, phone/WhatsApp `+254 710 565055`, `rafnainvestment@gmail.com`, the Kamkunji/Gikomba address and Google Maps directions URL.
-- Every public page hydrates clickable `tel:`, `mailto:`, directions and WhatsApp links from that config. Contact details appear in the dedicated `contact.html` page, homepage Contact Us section, public footers, mobile menu and product-page support block. The floating WhatsApp support shortcut is visible on desktop and mobile.
+- Every public page hydrates clickable `tel:`, `mailto:`, directions and WhatsApp links from that config. Contact details appear in the dedicated `contact.html` page, public footers, mobile menu and product-page support block. The floating WhatsApp support shortcut is visible on desktop and mobile.
 - Product **Order** buttons open a responsive quick-order dialog with exactly two customer inputs: phone number and order method (Shop Pickup or Delivery). The selected product, existing quantity (default one) and any already-selected size/variant are summarized and included automatically; no name, email, delivery-address or instruction fields are shown.
 - The form generates an encoded `https://wa.me/254710565055?text=...` draft using the simple order message. Delivery asks the customer to share their location later in WhatsApp; Shop Pickup adds no address prompt.
 - If an existing shopping/cart context supplies multiple items or quantities, the order draft includes them automatically. Out-of-stock and available-on-request products keep their restocking/availability wording.

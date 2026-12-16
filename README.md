@@ -54,7 +54,7 @@ A discreet **Admin** shield link in the public footer opens the dashboard, and t
 - All product-order buttons say **Order** only. The quick-order form asks only for the customer’s phone number and order method (Shop Pickup or Delivery); the selected product and quantity are included automatically when available.
 - Product-page size/variant selections carry into the WhatsApp draft. Delivery location is shared later in WhatsApp; pickup requests no address. The customer reviews and sends the draft; Rafna Investments confirms availability and any order separately.
 - Three stock states: In Stock, Out of Stock and Available on Request. The WhatsApp draft retains stock-aware restock/availability wording.
-- Dedicated `contact.html` with clickable phone, WhatsApp, email and Google Maps directions plus a customer-enquiry form. The homepage and every public footer/product support area reuse the same contact config.
+- Dedicated `contact.html` with clickable phone, WhatsApp, email and Google Maps directions plus a customer-enquiry form. Public headers, footers and product support areas reuse the same contact config.
 - Admin add/edit/delete, image/gallery upload, featured/published controls, quick stock updates, sizes, variants, types, keywords and specifications.
 - Horizontally scrollable category cards and two-column product cards on mobile.
 - Floating WhatsApp support shortcut on desktop and mobile.
