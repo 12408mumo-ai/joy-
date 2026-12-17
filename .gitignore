@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.cache/
+.venv/
+.env
+.env.*
+!.env.example
+
+# Local Firebase web config (copy firebase/firebase-config.example.js)
+js/firebase-config.js

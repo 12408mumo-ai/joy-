@@ -1,0 +1,47 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    function validProduct() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['name', 'categoryId', 'price', 'stockStatus', 'published'])
+        && data.name is string
+        && data.name.size() >= 2
+        && data.categoryId is string
+        && data.price is number
+        && data.price > 0
+        && data.stockStatus in ['in-stock', 'out-of-stock', 'on-request']
+        && data.published is bool
+        && (!('images' in data) || data.images is list)
+        && (!('sizes' in data) || data.sizes is list)
+        && (!('variants' in data) || data.variants is list)
+        && (!('types' in data) || data.types is list)
+        && (!('keywords' in data) || data.keywords is list)
+        && (!('specs' in data) || data.specs is list);
+    }
+
+    // Public reads are allowed only for published products. Client queries
+    // must include where('published', '==', true); Firestore rules are not filters.
+    match /products/{productId} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin() && validProduct();
+      allow delete: if isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Custom admin claims are set with the Firebase Admin SDK on a trusted
+    // server. Never write claims or service-account keys from browser code.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
