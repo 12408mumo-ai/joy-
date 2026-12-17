@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 import { transformSync } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
@@ -43,7 +44,6 @@ function staticAssetsPlugin() {
         path.join(dist, "assets/images/optimized")
       );
       copyDirectory("js", path.join(dist, "js"), true);
-      copyDirectory("admin/js", path.join(dist, "admin/js"), true);
     }
   };
 }
@@ -52,7 +52,7 @@ export default defineConfig({
   root: ".",
   base: "./",
   publicDir: false,
-  plugins: [staticAssetsPlugin()],
+  plugins: [react(), staticAssetsPlugin()],
   build: {
     outDir: "dist",
     emptyOutDir: true,
@@ -66,10 +66,14 @@ export default defineConfig({
         main: path.resolve(process.cwd(), "index.html"),
         shop: path.resolve(process.cwd(), "shop.html"),
         product: path.resolve(process.cwd(), "product.html"),
-        contact: path.resolve(process.cwd(), "contact.html"),
-        admin: path.resolve(process.cwd(), "admin/index.html")
+        contact: path.resolve(process.cwd(), "contact.html")
       }
     }
+  },
+  server: {
+    host: "0.0.0.0",
+    port: 4173,
+    allowedHosts: true
   },
   preview: {
     host: "0.0.0.0",

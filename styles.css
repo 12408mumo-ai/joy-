@@ -863,23 +863,6 @@ button {
   color: var(--gold-light);
 }
 
-.sample-note {
-  margin: 22px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
-  text-align: center;
-}
-
-.sample-note code {
-  padding: 2px 5px;
-  border-radius: 4px;
-  background: #edf1f7;
-  color: var(--navy);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
-}
-
 /* Bottom promotional banner */
 .promo {
   overflow: hidden;
@@ -1014,48 +997,6 @@ button {
   color: var(--muted);
   font-size: 12px;
   white-space: nowrap;
-}
-
-.admin-access-figure {
-  margin: 14px 0 0;
-}
-
-.admin-access {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 11px 6px 6px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--navy);
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  line-height: 1;
-  text-transform: uppercase;
-  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 160ms ease;
-}
-
-.admin-access:hover {
-  border-color: rgba(var(--accent-rgb), 0.7);
-  background: var(--gold-pale);
-  color: var(--gold-dark);
-  transform: translateY(-1px);
-}
-
-.admin-access-icon {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--gold-pale);
-  color: var(--navy);
-}
-
-.admin-access-icon .icon {
-  width: 15px;
-  height: 15px;
 }
 
 /* Floating WhatsApp and search */
@@ -1607,12 +1548,6 @@ body.search-open .floating-whatsapp {
     height: 16px;
   }
 
-  .sample-note {
-    margin-top: 18px;
-    font-size: 11px;
-    line-height: 1.5;
-  }
-
   .promo {
     padding: 34px 0;
   }
@@ -1942,6 +1877,44 @@ body.search-open .floating-whatsapp {
   border: 1px dashed var(--line);
   border-radius: 16px;
   text-align: center;
+}
+
+.catalog-message {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: 30px 22px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  text-align: center;
+}
+
+.catalog-message h2 {
+  margin: 0 0 8px;
+  color: var(--navy);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.catalog-message p {
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.category-skeleton {
+  aspect-ratio: 1 / 1.05;
+  background: linear-gradient(100deg, var(--surface) 20%, #edf1f6 45%, var(--surface) 70%);
+}
+
+.catalog-skeleton-card .product-body {
+  gap: 14px;
+}
+
+.catalog-skeleton-card .product-image {
+  background: linear-gradient(100deg, var(--surface) 20%, #edf1f6 45%, var(--surface) 70%);
 }
 
 .shop-empty .empty-icon,

@@ -175,7 +175,13 @@
     }
 
     const productLines = products.flatMap(({ item, product }, index) => {
-      const lines = [`Product: ${product.name}`, `Quantity: ${Math.max(1, Number(item.quantity) || 1)}`];
+      const productPage = site.productUrl ? site.productUrl(product.id) : `product.html?id=${encodeURIComponent(product.id)}`;
+      const lines = [
+        `Product: ${product.name}`,
+        `Quantity: ${Math.max(1, Number(item.quantity) || 1)}`,
+        `Price: ${utils.formatPrice(product.price)}`,
+        `Product page: ${productPage}`
+      ];
       if (item.size) lines.push(`Size: ${item.size}`);
       if (item.variant) lines.push(`Variant: ${item.variant}`);
       if (utils.isOutOfStock(product)) lines.push("Availability: Out of Stock");

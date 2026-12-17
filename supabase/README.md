@@ -1,36 +1,30 @@
-# Supabase schema for RAFNA Investments
+# Supabase notes for the public storefront
 
-`schema.sql` defines the PostgreSQL tables and row-level security (RLS) rules for the current product catalogue. It is compatible with Supabase Auth and uses the table names already referenced in `js/catalog-seed.js`.
+## Important: the SQL file is not the verified project schema
 
-## Apply it
+[`schema.sql`](schema.sql) is an **unverified draft proposal** from an earlier website-planning step. It was not inspected against the live Supabase project and was not confirmed with the separate admin application. **Do not run it against the shared production project.** Doing so could add competing tables or policies. No database changes have been made from this repository.
 
-1. Create a Supabase project.
-2. Open **SQL Editor → New query**, paste the contents of [`schema.sql`](schema.sql), and run it.
-3. Create the first administrator in **Authentication → Users**. Copy that user's UUID and run the commented `INSERT` at the end of `schema.sql`, replacing the example UUID. Only trusted project operators should add rows to `public.admin_users`.
-4. Create a private or public-read `product-images` Storage bucket as appropriate, then configure Storage policies separately. This SQL does not create the bucket or its policies.
-5. Never put the Supabase `service_role` key in browser code. The browser may use the project's public anon key only after the RLS rules and Auth flow are correctly in place.
+The Supabase connector is currently turned off in Arena, and this checkout has no project URL/key configuration. Therefore the actual project tables, relationships, RLS and Storage policies have not been verified. No new project should be created.
 
-## Tables and website fields
+## Current public-site integration boundary
 
-- `categories`: the category ID, name, description and image used by the shop/admin UI.
-- `products`: name, category, KSh price, description, primary image, up to five extra gallery images, sizes, mattress types, variants, keywords, specifications, featured/published flags, availability status and creation timestamps.
-- `admin_users`: a private allow-list of Supabase Auth user IDs permitted to change the catalogue.
+- `src/supabase/client.ts` reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` only. It supports the anon or publishable key and rejects known service-role/secret keys.
+- `src/catalog/types.ts` defines the customer-facing product/category view model; it is not a claim about physical database column names.
+- `src/catalog/schema-contract.ts` defines the adapter interface and intentionally exports a `null` adapter until the admin application's deployed schema is confirmed. This prevents guessed `.from(...)` calls.
+- `src/catalog/catalog-store.ts` provides published-data validation, short session caching and graceful error states. Its query methods will run only through the confirmed adapter.
+- Product images should resolve through the existing `product-images` Storage bucket after its object path format and public-read policy are verified.
 
-The SQL uses snake_case column names. The frontend adapter should map them to the existing JavaScript shape, for example:
+Until the contract is confirmed, the storefront does not show hardcoded sample products; catalogue areas display a friendly setup/unavailable state. This is a deliberate integration hold, not a working live Supabase connection.
 
-| Database | Website model |
-| --- | --- |
-| `category_id` | `categoryId` |
-| `stock_status` | `stockStatus` |
-| `image_url` | `image` |
-| `gallery_image_urls` | additional entries after the primary URL in `images` |
-| `added_at` | `addedAt` |
-| `specs` | `specs` (`[{ label, value }]`) |
+## Required from the admin application / existing project
 
-The site currently tracks the three availability labels `in-stock`, `out-of-stock` and `on-request`; it does not track counted units. The SQL deliberately follows that existing model instead of inventing stock quantities or a sales ledger.
+Before implementing a query adapter, inspect the admin repository and live project and confirm:
 
-## Important: schema is not a live connection
+1. Exact product and category table names, field names/types, primary keys and category foreign-key relationship.
+2. Which field is the stable product URL identifier (slug or ID).
+3. How publication is represented and the exact public `SELECT` RLS policy that excludes drafts and deleted products.
+4. Mappings for name, descriptions, KSh price, images/gallery, category labels, sizes, variants, types, keywords/specifications, featured state and stock status.
+5. Whether image values are absolute public URLs or Storage object paths; verify read access to the `product-images` bucket without exposing a secret key.
+6. The agreed stock enum and whether categories have their own public/visible flag.
 
-The current public pages and admin dashboard still use browser `localStorage`. Running this SQL does not connect the website to Supabase. Production use still requires a Supabase client/data adapter, admin sign-in and route protection, Storage upload code, and loading/error states. Public product queries must return published products; RLS enforces this even if a query is misconfigured.
-
-The quick-order form and separate contact-enquiry form currently prepare WhatsApp drafts. They do not submit records to the database. No customer name, email, phone, address, order or enquiry is persisted by this schema, and opening WhatsApp does not confirm an order. Add server-side order/enquiry persistence only if the business explicitly wants that behavior and defines how consent and access should work.
+Set the site's public URL and anon/publishable key in local `.env.local` or deployment environment variables. Never share them in chat; never use or expose `service_role` / `sb_secret_` keys in browser code.

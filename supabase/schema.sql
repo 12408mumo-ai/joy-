@@ -1,14 +1,21 @@
 -- RAFNA Investments website catalogue schema
 -- Target: Supabase PostgreSQL
 --
--- This schema covers the data the current website actually manages:
+-- WARNING: this is an unverified draft proposal, not the confirmed schema for
+-- the shared Supabase project or the separate admin application. DO NOT execute
+-- it against that project until an operator has checked the actual schema and
+-- coordinated the migration with the admin application. It may create duplicate
+-- tables or policies if the live project already uses a different contract.
+--
+-- This proposal covers the data the current website was originally expected to manage:
 -- categories, published products, product options/specifications, product images,
 -- and the website's three stock-availability states. It does not create order or
 -- contact-submission tables: those flows currently open WhatsApp drafts and do
 -- not store customer information or confirm orders in the database.
 --
--- Run in the Supabase SQL Editor. This does NOT connect the existing frontend;
--- see supabase/README.md for the remaining adapter, Auth and Storage work.
+-- This file is documentation/proposal only and is not a deployment migration.
+-- The public website adapter remains disabled until the admin app's schema and
+-- the live project's RLS/Storage configuration are independently verified.
 
 begin;
 
