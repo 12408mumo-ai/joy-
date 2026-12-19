@@ -44,6 +44,10 @@ function staticAssetsPlugin() {
         path.join(dist, "assets/images/optimized")
       );
       copyDirectory("js", path.join(dist, "js"), true);
+      const robotsSource = path.resolve(process.cwd(), "robots.txt");
+      if (fs.existsSync(robotsSource)) {
+        fs.copyFileSync(robotsSource, path.join(dist, "robots.txt"));
+      }
     }
   };
 }
