@@ -4,6 +4,7 @@ import {
   CategoryRail,
   FeaturedProducts,
   ProductDetailPage,
+  ShopCategoryBanner,
   RelatedProducts,
   ShopCatalogResults
 } from "./components/CatalogApp";
@@ -13,6 +14,7 @@ const mounts: Array<[string, React.ComponentType]> = [
   ["category-rail", CategoryRail],
   ["product-grid", FeaturedProducts],
   ["shop-results", ShopCatalogResults],
+  ["category-banner-content", ShopCategoryBanner],
   ["product-detail", ProductDetailPage],
   ["related-products", RelatedProducts]
 ];
