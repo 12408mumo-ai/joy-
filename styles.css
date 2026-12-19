@@ -1904,6 +1904,10 @@ body.search-open .floating-whatsapp {
   line-height: 1.65;
 }
 
+.catalog-message .catalog-retry {
+  margin-top: 16px;
+}
+
 .category-skeleton {
   aspect-ratio: 1 / 1.05;
   background: linear-gradient(100deg, var(--surface) 20%, #edf1f6 45%, var(--surface) 70%);

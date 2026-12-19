@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type SyntheticEvent } from "react";
-import { findPublishedProduct } from "../catalog/catalog-store";
+import { catalogErrorMessage, findPublishedProduct, loadPublicCatalog } from "../catalog/catalog-store";
 import { useCatalog } from "../catalog/use-catalog";
 import type { CatalogCategory, CatalogProduct, ProductSpec, StockStatus } from "../catalog/types";
 
@@ -24,11 +24,12 @@ function StockBadge({ status }: { status: StockStatus }) {
   return <span className={`stock-badge stock-${status}`}>{labels[status]}</span>;
 }
 
-function CatalogMessage({ title, detail }: { title: string; detail: string }) {
+function CatalogMessage({ title, detail, onRetry }: { title: string; detail: string; onRetry?: () => void }) {
   return (
     <div className="catalog-message" role="status" aria-live="polite">
       <h2>{title}</h2>
       <p>{detail}</p>
+      {onRetry && <button className="btn btn-outline catalog-retry" type="button" onClick={onRetry}>Try again</button>}
     </div>
   );
 }
@@ -51,7 +52,27 @@ function CategorySkeletons() {
 }
 
 function catalogProblem(message: string) {
-  return <CatalogMessage title="Our catalogue is taking a moment" detail={message || "Please try again shortly."} />;
+  return <CatalogMessage
+    title="We couldn’t load the catalogue"
+    detail={message || "Please try again shortly."}
+    onRetry={() => { void loadPublicCatalog(true); }}
+  />;
+}
+
+function CatalogRefreshNotice({ message }: { message: string }) {
+  return <CatalogMessage
+    title="Showing the last loaded catalogue"
+    detail={message}
+    onRetry={() => { void loadPublicCatalog(true); }}
+  />;
+}
+
+function compareFeaturedProducts(a: CatalogProduct, b: CatalogProduct): number {
+  const featuredDifference = Number(b.featured) - Number(a.featured);
+  if (featuredDifference) return featuredDifference;
+  const orderA = a.featuredOrder ?? Number.MAX_SAFE_INTEGER;
+  const orderB = b.featuredOrder ?? Number.MAX_SAFE_INTEGER;
+  return orderA - orderB || a.name.localeCompare(b.name);
 }
 
 function CategoryCard({ category }: { category: CatalogCategory }) {
@@ -111,9 +132,10 @@ export function FeaturedProducts() {
   const snapshot = useCatalog();
   if (snapshot.status === "loading" && !snapshot.catalog) return <ProductSkeletons count={4} />;
   if (!snapshot.catalog) return catalogProblem(snapshot.message);
-  const products = snapshot.catalog.products.slice().sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 4);
-  if (!products.length) return <CatalogMessage title="New products are on the way" detail="There are no published products to show right now." />;
-  return <>{products.map((product) => <ProductCard key={product.id} product={product} />)}</>;
+  const products = snapshot.catalog.products.slice().sort(compareFeaturedProducts).slice(0, 4);
+  const refreshNotice = snapshot.status === "error" ? <CatalogRefreshNotice message={snapshot.message} /> : null;
+  if (!products.length) return <>{refreshNotice}<CatalogMessage title="New products are on the way" detail="There are no published products to show right now." /></>;
+  return <>{refreshNotice}{products.map((product) => <ProductCard key={product.id} product={product} />)}</>;
 }
 
 interface ShopFilters {
@@ -290,21 +312,22 @@ export function ShopCatalogResults() {
     else if (filters.sort === "price-desc") products.sort((a, b) => b.price - a.price);
     else if (filters.sort === "name-asc") products.sort((a, b) => a.name.localeCompare(b.name));
     else if (filters.sort === "relevance") products.sort((a, b) => searchScore(b, query) - searchScore(a, query) || a.name.localeCompare(b.name));
-    else products.sort((a, b) => Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name));
+    else products.sort(compareFeaturedProducts);
     return products;
   }, [catalog, filters]);
 
   if (!catalog && snapshot.status === "loading") return <ProductSkeletons count={6} />;
   if (!catalog) return catalogProblem(snapshot.message);
+  const refreshNotice = snapshot.status === "error" ? <CatalogRefreshNotice message={snapshot.message} /> : null;
   if (!filteredProducts.length) {
-    return <div className="shop-empty">
+    return <>{refreshNotice}<div className="shop-empty">
       <span className="empty-icon"><Icon name="search" /></span>
       <h2>No products match your search</h2>
       <p>Try a different product name, widen the price range or clear all filters.</p>
       <button className="btn btn-navy" type="button" data-action="clear-filters">Clear all filters</button>
-    </div>;
+    </div></>;
   }
-  return <>{filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}</>;
+  return <>{refreshNotice}{filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}</>;
 }
 
 function ProductDetailSkeleton() {
@@ -432,7 +455,7 @@ export function ProductDetailPage() {
   const identifier = new URLSearchParams(window.location.search).get("id") || "";
   const [lookedUpProduct, setLookedUpProduct] = useState<CatalogProduct | null>(null);
   const [lookupFinished, setLookupFinished] = useState(false);
-  const [lookupFailed, setLookupFailed] = useState(false);
+  const [lookupError, setLookupError] = useState("");
   const listedProduct = snapshot.catalog?.products.find((item) => item.id === identifier) || null;
 
   useEffect(() => {
@@ -443,16 +466,16 @@ export function ProductDetailPage() {
   useEffect(() => {
     setLookedUpProduct(null);
     setLookupFinished(false);
-    setLookupFailed(false);
+    setLookupError("");
     if (!identifier || !snapshot.catalog || listedProduct) return;
     let active = true;
     void findPublishedProduct(identifier).then((product) => {
       if (!active) return;
       setLookedUpProduct(product);
       setLookupFinished(true);
-    }).catch(() => {
+    }).catch((error: unknown) => {
       if (!active) return;
-      setLookupFailed(true);
+      setLookupError(catalogErrorMessage(error));
       setLookupFinished(true);
     });
     return () => { active = false; };
@@ -461,11 +484,14 @@ export function ProductDetailPage() {
   const product = listedProduct || lookedUpProduct;
   if (!product && snapshot.status === "loading") return <ProductDetailSkeleton />;
   if (!product && snapshot.status === "error") return <ProductLoadError message={snapshot.message} />;
-  if (!product && lookupFailed) return <ProductLoadError message="Please try again soon." />;
+  if (!product && lookupError) return <ProductLoadError message={lookupError} />;
   if (!product && lookupFinished) return <ProductNotFound />;
   if (!product && snapshot.status === "ready") return <ProductNotFound />;
   if (!product) return <ProductDetailSkeleton />;
-  return <ProductDetail key={product.id} product={product} />;
+  return <>
+    {snapshot.status === "error" && snapshot.catalog && <CatalogRefreshNotice message={snapshot.message} />}
+    <ProductDetail key={product.id} product={product} />
+  </>;
 }
 
 export function RelatedProducts() {
