@@ -174,6 +174,7 @@
   const menuToggle = qs(".menu-toggle");
   const mobilePanel = qs("#mobile-panel");
   const menuScrim = qs("#menu-scrim");
+  const bottomMore = qs(".mobile-bottom-more");
   const benefits = qs(".benefits");
   const floatingWhatsApp = qs(".floating-whatsapp");
 
@@ -184,6 +185,8 @@
     document.body.classList.add("menu-open");
     menuToggle.setAttribute("aria-expanded", "true");
     menuToggle.setAttribute("aria-label", "Close menu");
+    bottomMore?.setAttribute("aria-expanded", "true");
+    bottomMore?.setAttribute("aria-label", "Close more navigation");
   }
 
   function closeMenu(restoreFocus = false) {
@@ -193,6 +196,8 @@
     document.body.classList.remove("menu-open");
     menuToggle.setAttribute("aria-expanded", "false");
     menuToggle.setAttribute("aria-label", "Open menu");
+    bottomMore?.setAttribute("aria-expanded", "false");
+    bottomMore?.setAttribute("aria-label", "Open more navigation");
     if (restoreFocus) menuToggle.focus();
   }
 
@@ -221,6 +226,12 @@
     if (menuToggle) {
       menuToggle.addEventListener("click", () => {
         if (mobilePanel.hidden) openMenu();
+        else closeMenu();
+      });
+    }
+    if (bottomMore) {
+      bottomMore.addEventListener("click", () => {
+        if (mobilePanel?.hidden) openMenu();
         else closeMenu();
       });
     }

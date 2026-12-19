@@ -85,11 +85,62 @@ function CategoryCard({ category }: { category: CatalogCategory }) {
   );
 }
 
+function productDetailHref(product: CatalogProduct): string {
+  const detailUrl = new URL("product.html", document.baseURI);
+  const currentUrl = new URL(window.location.href);
+  const shopPath = new URL("shop.html", document.baseURI).pathname;
+  const indexPath = new URL("index.html", document.baseURI).pathname;
+  const homePath = new URL("./", document.baseURI).pathname;
+  const fallback = new URL("shop.html", document.baseURI);
+  if (product.categoryId) fallback.searchParams.set("category", product.categoryId);
+  const canReturnToCurrentPage = [shopPath, indexPath, homePath].includes(currentUrl.pathname);
+  const returnTo = canReturnToCurrentPage
+    ? `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`
+    : `${fallback.pathname}${fallback.search}`;
+
+  detailUrl.searchParams.set("id", product.id);
+  detailUrl.searchParams.set("returnTo", returnTo);
+  return `${detailUrl.pathname}${detailUrl.search}`;
+}
+
+function productReturnTarget(product: CatalogProduct): { href: string; label: string } {
+  const fallback = new URL("shop.html", document.baseURI);
+  if (product.categoryId) fallback.searchParams.set("category", product.categoryId);
+  const shopPath = new URL("shop.html", document.baseURI).pathname;
+  const indexPath = new URL("index.html", document.baseURI).pathname;
+  const homePath = new URL("./", document.baseURI).pathname;
+  const allowedPaths = new Set([shopPath, indexPath, homePath]);
+  const candidate = new URLSearchParams(window.location.search).get("returnTo");
+  let target = fallback;
+
+  if (candidate && candidate.length <= 2000) {
+    try {
+      const parsed = new URL(candidate, document.baseURI);
+      if (parsed.origin === window.location.origin && allowedPaths.has(parsed.pathname)) target = parsed;
+    } catch {
+      // Use the product's own collection as a safe fallback.
+    }
+  }
+
+  const categoryReturn = target.pathname === shopPath
+    && target.searchParams.get("category") === product.categoryId
+    && target.searchParams.get("view") !== "shop"
+    && Boolean(product.categoryId);
+  const label = categoryReturn
+    ? `Back to ${product.categoryName || "collection"}`
+    : [indexPath, homePath].includes(target.pathname)
+      ? "Back to home"
+      : "Back to shop";
+  return { href: `${target.pathname}${target.search}${target.hash}`, label };
+}
+
 function ProductCard({ product }: { product: CatalogProduct }) {
-  const href = `product.html?id=${encodeURIComponent(product.id)}`;
+  const href = productDetailHref(product);
   const cta = window.RAFNA_SITE?.productCta(product);
   const whatsappHref = cta ? window.RAFNA_SITE?.whatsappUrl(cta.message) || "#" : "#";
   const orderKind = cta?.kind || "order";
+  const originalPrice = product.originalPrice;
+  const hasOriginalPrice = typeof originalPrice === "number" && Number.isFinite(originalPrice) && originalPrice > product.price;
   return (
     <article className="product-card" id={`product-${product.id}`}>
       <div className="product-image">
@@ -101,7 +152,10 @@ function ProductCard({ product }: { product: CatalogProduct }) {
       <div className="product-body">
         <p className="product-category">{product.categoryName}</p>
         <h3 className="product-name"><a className="product-name-link" href={href}>{product.name}</a></h3>
-        <p className="product-price">KSh {product.price.toLocaleString("en-KE")}</p>
+        <p className="product-price">
+          <span className="product-price-current">KSh {product.price.toLocaleString("en-KE")}</span>
+          {hasOriginalPrice && <del className="product-price-original">KSh {originalPrice.toLocaleString("en-KE")}</del>}
+        </p>
         <a
           className={`btn ${orderKind === "order" ? "btn-navy" : "btn-outline"} product-order is-${orderKind}`}
           href={whatsappHref}
@@ -128,6 +182,55 @@ export function CategoryRail() {
   return <>{snapshot.catalog.categories.slice(0, 8).map((category) => <CategoryCard key={category.id} category={category} />)}</>;
 }
 
+export function ShopCategoryBanner() {
+  const snapshot = useCatalog();
+  const categoryId = document.documentElement.classList.contains("category-route")
+    ? new URLSearchParams(window.location.search).get("category") || ""
+    : "";
+  if (!categoryId) return null;
+
+  const category = snapshot.catalog?.categories.find((item) => item.id === categoryId) || null;
+  if (!snapshot.catalog && snapshot.status === "loading") {
+    return <div className="category-banner-loading" aria-hidden="true"><div className="container"><span className="skeleton-line skeleton-block" /></div></div>;
+  }
+
+  const backLink = (label: string) => (
+    <a className="category-back-link" href="index.html#categories" onClick={(event) => {
+      const referrer = document.referrer;
+      if (!referrer || window.history.length < 2) return;
+      try {
+        if (new URL(referrer).origin === window.location.origin) {
+          event.preventDefault();
+          window.history.back();
+        }
+      } catch {
+        // Keep the collection link as a safe fallback if the referrer is invalid.
+      }
+    }}><Icon name="arrow-left" className="icon icon-small" />{label}</a>
+  );
+
+  if (!category) {
+    return <div className="category-banner-error">
+      <div className="container category-banner-copy">
+        {backLink("Back to collections")}
+        <h1>Collection unavailable</h1>
+        <p>We couldn’t find this collection. Browse the shop or return to categories.</p>
+      </div>
+    </div>;
+  }
+
+  return <div className="category-banner-scene">
+    <img className="category-banner-image" src={category.imageUrl || window.RAFNA_SITE?.fallbackImage || ""} alt="" width={1600} height={720} loading="eager" decoding="async" onError={imageFallback} />
+    <div className="category-banner-shade" aria-hidden="true" />
+    <div className="container category-banner-copy">
+      {backLink("Back")}
+      <p className="eyebrow category-banner-eyebrow"><span className="eyebrow-line" /> RAFNA collection</p>
+      <h1>{category.name}</h1>
+      <p>{category.description.trim() || "Explore our thoughtfully selected collection."}</p>
+    </div>
+  </div>;
+}
+
 export function FeaturedProducts() {
   const snapshot = useCatalog();
   if (snapshot.status === "loading" && !snapshot.catalog) return <ProductSkeletons count={4} />;
@@ -145,6 +248,7 @@ interface ShopFilters {
   max: string;
   size: string;
   type: string;
+  availability: string;
   sort: string;
 }
 
@@ -158,6 +262,7 @@ function initialShopFilters(): ShopFilters {
     max: params.get("max") || "",
     size: params.get("size") || "all",
     type: params.get("type") || "all",
+    availability: params.get("availability") || "all",
     sort: params.get("sort") || (q ? "relevance" : "featured")
   };
 }
@@ -193,20 +298,107 @@ export function ShopCatalogResults() {
   const snapshot = useCatalog();
   const [filters, setFilters] = useState<ShopFilters>(initialShopFilters);
   const catalog = snapshot.catalog;
+  const categoryPage = document.documentElement.classList.contains("category-route");
+  const categoryQuery = categoryPage ? new URLSearchParams(window.location.search).get("category") || "" : "";
+  const requestedCategoryId = categoryQuery === "all" ? "" : categoryQuery;
+
+  useEffect(() => {
+    const panel = document.querySelector<HTMLElement>("#shop-filters");
+    const trigger = document.querySelector<HTMLButtonElement>("#shop-filter-toggle");
+    const closeButton = document.querySelector<HTMLButtonElement>("#shop-filter-close");
+    const applyButton = document.querySelector<HTMLButtonElement>("#shop-filter-apply");
+    const scrim = document.querySelector<HTMLButtonElement>("#shop-filter-scrim");
+    if (!panel || !trigger || !scrim) return;
+
+    const mobileQuery = window.matchMedia("(max-width: 980px)");
+    const isOpen = () => document.body.classList.contains("filter-panel-open");
+    const closePanel = (restoreFocus = false) => {
+      document.body.classList.remove("filter-panel-open");
+      scrim.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      panel.setAttribute("role", "region");
+      panel.removeAttribute("aria-modal");
+      if (restoreFocus) trigger.focus();
+    };
+    const openPanel = () => {
+      if (!mobileQuery.matches) return;
+      document.body.classList.add("filter-panel-open");
+      scrim.hidden = false;
+      trigger.setAttribute("aria-expanded", "true");
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-modal", "true");
+      closeButton?.focus();
+    };
+    const togglePanel = () => isOpen() ? closePanel(true) : openPanel();
+    const onScrimClick = () => closePanel(true);
+    const onCloseButtonClick = () => closePanel(true);
+    const onApplyButtonClick = () => closePanel(true);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isOpen()) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closePanel(true);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(panel.querySelectorAll<HTMLElement>("button, input, select, [href]"))
+        .filter((element) => !element.hasAttribute("disabled") && element.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    const onMediaChange = () => { if (!mobileQuery.matches) closePanel(); };
+
+    trigger.addEventListener("click", togglePanel);
+    closeButton?.addEventListener("click", onCloseButtonClick);
+    applyButton?.addEventListener("click", onApplyButtonClick);
+    scrim.addEventListener("click", onScrimClick);
+    document.addEventListener("keydown", onKeyDown);
+    if (typeof mobileQuery.addEventListener === "function") mobileQuery.addEventListener("change", onMediaChange);
+    else mobileQuery.addListener(onMediaChange);
+    return () => {
+      trigger.removeEventListener("click", togglePanel);
+      closeButton?.removeEventListener("click", onCloseButtonClick);
+      applyButton?.removeEventListener("click", onApplyButtonClick);
+      scrim.removeEventListener("click", onScrimClick);
+      document.removeEventListener("keydown", onKeyDown);
+      if (typeof mobileQuery.removeEventListener === "function") mobileQuery.removeEventListener("change", onMediaChange);
+      else mobileQuery.removeListener(onMediaChange);
+      closePanel();
+    };
+  }, []);
+
+  useEffect(() => {
+    const search = document.querySelector<HTMLInputElement>("#shop-search");
+    if (search) search.placeholder = categoryPage ? "Search in this category..." : "Search products...";
+    const filterCategory = document.querySelector<HTMLElement>("#shop-category-field");
+    if (filterCategory) filterCategory.hidden = categoryPage;
+  }, [categoryPage]);
 
   useEffect(() => {
     const form = document.querySelector<HTMLFormElement>("#shop-filter-form");
     const categorySelect = document.querySelector<HTMLSelectElement>("#shop-category");
     const sizeSelect = document.querySelector<HTMLSelectElement>("#shop-size");
     const typeSelect = document.querySelector<HTMLSelectElement>("#shop-type");
+    const availabilitySelect = document.querySelector<HTMLSelectElement>("#shop-availability");
     const results = document.querySelector<HTMLElement>("#shop-results");
     const clearButton = document.querySelector<HTMLButtonElement>("#shop-clear");
-    if (!form || !categorySelect || !sizeSelect || !typeSelect || !results || !catalog) return;
+    if (!form || !categorySelect || !sizeSelect || !typeSelect || !availabilitySelect || !results || !catalog) return;
 
     const current = filters;
     const categories = catalog.categories;
-    const sizes = uniqueOptions(catalog.products.flatMap((product) => product.sizes));
-    const types = uniqueOptions(catalog.products.flatMap((product) => product.types));
+    const categoryProducts = current.category === "all"
+      ? catalog.products
+      : catalog.products.filter((product) => product.categoryId === current.category);
+    const sizes = uniqueOptions(categoryProducts.flatMap((product) => product.sizes));
+    const types = uniqueOptions(categoryProducts.flatMap((product) => product.types));
 
     function replaceOptions(select: HTMLSelectElement, placeholder: string, options: Array<{ id: string; name: string }>, selected: string) {
       const values = [{ id: "all", name: placeholder }, ...options];
@@ -221,7 +413,15 @@ export function ShopCatalogResults() {
     if (current.category !== "all" && !categories.some((item) => item.id === current.category)) adjustedFilters.category = "all";
     if (current.size !== "all" && !sizes.some((value) => value.toLowerCase() === current.size.toLowerCase())) adjustedFilters.size = "all";
     if (current.type !== "all" && !types.some((value) => value.toLowerCase() === current.type.toLowerCase())) adjustedFilters.type = "all";
+    if (!["all", "in-stock", "out-of-stock", "on-request"].includes(current.availability)) adjustedFilters.availability = "all";
     if (!["featured", "relevance", "price-asc", "price-desc", "name-asc"].includes(current.sort)) adjustedFilters.sort = "featured";
+    availabilitySelect.value = adjustedFilters.availability;
+    const sizeField = sizeSelect.closest<HTMLElement>(".filter-field");
+    const typeField = typeSelect.closest<HTMLElement>(".filter-field");
+    const attributeHint = document.querySelector<HTMLElement>("#shop-filter-hint");
+    if (sizeField) sizeField.hidden = sizes.length === 0;
+    if (typeField) typeField.hidden = types.length === 0;
+    if (attributeHint) attributeHint.hidden = sizes.length === 0 && types.length === 0;
     if (JSON.stringify(adjustedFilters) !== JSON.stringify(current)) setFilters(adjustedFilters);
 
     const search = document.querySelector<HTMLInputElement>("#shop-search");
@@ -240,40 +440,46 @@ export function ShopCatalogResults() {
       max: max?.value || "",
       size: sizeSelect.value || "all",
       type: typeSelect.value || "all",
+      availability: availabilitySelect.value || "all",
       sort: sort?.value || "featured"
     });
     const clearAll = () => {
-      setFilters({ q: "", category: "all", min: "", max: "", size: "all", type: "all", sort: "featured" });
+      const category = categoryPage ? requestedCategoryId : "all";
+      setFilters({ q: "", category, min: "", max: "", size: "all", type: "all", availability: "all", sort: "featured" });
       if (search) search.value = "";
       if (min) min.value = "";
       if (max) max.value = "";
-      categorySelect.value = "all";
+      categorySelect.value = category;
       sizeSelect.value = "all";
       typeSelect.value = "all";
+      availabilitySelect.value = "all";
       if (sort) sort.value = "featured";
     };
     const handleResultClick = (event: MouseEvent) => {
       if ((event.target as Element | null)?.closest('[data-action="clear-filters"]')) clearAll();
     };
+    const preventSubmit = (event: SubmitEvent) => event.preventDefault();
 
+    form.addEventListener("submit", preventSubmit);
     form.addEventListener("input", handleFormChange);
     form.addEventListener("change", handleFormChange);
     clearButton?.addEventListener("click", clearAll);
     results.addEventListener("click", handleResultClick);
     return () => {
+      form.removeEventListener("submit", preventSubmit);
       form.removeEventListener("input", handleFormChange);
       form.removeEventListener("change", handleFormChange);
       clearButton?.removeEventListener("click", clearAll);
       results.removeEventListener("click", handleResultClick);
     };
-  }, [catalog]);
+  }, [catalog, filters.category, categoryPage, requestedCategoryId]);
 
   useEffect(() => {
     const count = document.querySelector<HTMLElement>("#shop-count");
     if (!count) return;
     if (!catalog && snapshot.status === "loading") count.textContent = "Loading products…";
     else if (!catalog) count.textContent = "Products temporarily unavailable";
-    else if (!filteredProducts.length) count.textContent = "No products found";
+    else if (!filteredProducts.length) count.textContent = categoryPage ? "No products in this collection" : "No products found";
     else count.textContent = filteredProducts.length === 1 ? "1 product found" : `${filteredProducts.length} products found`;
   });
 
@@ -281,13 +487,17 @@ export function ShopCatalogResults() {
     const url = new URL(window.location.href);
     const entries: Array<[keyof ShopFilters, string]> = [
       ["q", filters.q], ["category", filters.category], ["min", filters.min],
-      ["max", filters.max], ["size", filters.size], ["type", filters.type], ["sort", filters.sort]
+      ["max", filters.max], ["size", filters.size], ["type", filters.type],
+      ["availability", filters.availability], ["sort", filters.sort]
     ];
     entries.forEach(([key, value]) => {
-      const defaultValue = key === "category" || key === "size" || key === "type" ? "all" : key === "sort" ? "featured" : "";
+      const defaultValue = key === "category" || key === "size" || key === "type" || key === "availability" ? "all" : key === "sort" ? "featured" : "";
       if (!value || value === defaultValue) url.searchParams.delete(key);
       else url.searchParams.set(key, value);
     });
+    if (categoryPage) url.searchParams.delete("view");
+    else if (filters.category !== "all") url.searchParams.set("view", "shop");
+    else url.searchParams.delete("view");
     url.hash = "";
     window.history.replaceState(null, "", `${url.pathname}${url.search}`);
   }, [filters]);
@@ -304,6 +514,7 @@ export function ShopCatalogResults() {
       if (max !== null && Number.isFinite(max) && product.price > max) return false;
       if (filters.size !== "all" && !product.sizes.some((size) => size.toLowerCase() === filters.size.toLowerCase())) return false;
       if (filters.type !== "all" && !product.types.some((type) => type.toLowerCase() === filters.type.toLowerCase())) return false;
+      if (filters.availability !== "all" && product.stockStatus !== filters.availability) return false;
       if (query && searchScore(product, query) === 0) return false;
       return true;
     });
@@ -319,12 +530,28 @@ export function ShopCatalogResults() {
   if (!catalog && snapshot.status === "loading") return <ProductSkeletons count={6} />;
   if (!catalog) return catalogProblem(snapshot.message);
   const refreshNotice = snapshot.status === "error" ? <CatalogRefreshNotice message={snapshot.message} /> : null;
+  const selectedCategory = catalog.categories.find((category) => category.id === requestedCategoryId);
+  if (categoryPage && !selectedCategory) {
+    return <>{refreshNotice}<div className="shop-empty">
+      <span className="empty-icon"><Icon name="box" /></span>
+      <h2>Collection not found</h2>
+      <p>This collection may no longer be available. Browse the current categories to continue.</p>
+      <a className="btn btn-navy" href="index.html#categories">Browse categories</a>
+    </div></>;
+  }
   if (!filteredProducts.length) {
+    const hasProductFilters = Boolean(
+      filters.q || filters.min || filters.max || filters.size !== "all" || filters.type !== "all" || filters.availability !== "all"
+    );
     return <>{refreshNotice}<div className="shop-empty">
       <span className="empty-icon"><Icon name="search" /></span>
-      <h2>No products match your search</h2>
-      <p>Try a different product name, widen the price range or clear all filters.</p>
-      <button className="btn btn-navy" type="button" data-action="clear-filters">Clear all filters</button>
+      <h2>{categoryPage && !hasProductFilters ? "No products in this category yet" : "No products match these filters"}</h2>
+      <p>{categoryPage && !hasProductFilters
+        ? "This collection is being updated. Explore another category or check back soon."
+        : "Try adjusting your search or filters to see more products."}</p>
+      {hasProductFilters
+        ? <button className="btn btn-navy" type="button" data-action="clear-filters">Clear filters</button>
+        : <a className="btn btn-outline" href="index.html#categories">Browse categories</a>}
     </div></>;
   }
   return <>{refreshNotice}{filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}</>;
@@ -372,6 +599,9 @@ function ProductDetail({ product }: { product: CatalogProduct }) {
   const [size, setSize] = useState(product.sizes[0] || "");
   const [variant, setVariant] = useState(product.variants[0] || "");
   const images = product.images.length ? product.images : product.imageUrl ? [product.imageUrl] : [];
+  const originalPrice = product.originalPrice;
+  const hasOriginalPrice = typeof originalPrice === "number" && Number.isFinite(originalPrice) && originalPrice > product.price;
+  const returnTarget = productReturnTarget(product);
   const cta = window.RAFNA_SITE?.productCta(product, { size, variant });
 
   useEffect(() => {
@@ -404,9 +634,10 @@ function ProductDetail({ product }: { product: CatalogProduct }) {
       <h1>{product.name}</h1>
       <div className="product-meta-line">
         <p className="product-detail-price">KSh {product.price.toLocaleString("en-KE")}</p>
+        {hasOriginalPrice && <p className="product-detail-original"><del>KSh {originalPrice.toLocaleString("en-KE")}</del></p>}
         <StockBadge status={product.stockStatus} />
       </div>
-      <p className="product-detail-description">{product.description}</p>
+      <p className="product-detail-description">{product.description || "Contact us for more information about this product and available options."}</p>
       {(product.sizes.length > 0 || product.variants.length > 0) && <div className="product-options">
         {product.sizes.length > 0 && <div className="product-option">
           <label htmlFor="product-size">Size</label>
@@ -445,7 +676,7 @@ function ProductDetail({ product }: { product: CatalogProduct }) {
         <h2>Product specifications</h2>
         {product.specs.length ? <dl className="spec-list">{product.specs.map((spec) => <div className="spec-row" key={`${spec.label}-${spec.value}`}><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}</dl> : <p className="product-spec-empty">Specifications will be added soon.</p>}
       </div>
-      <a className="back-link product-back-link" href="shop.html"><Icon name="arrow-left" className="icon icon-small" /> Back to all products</a>
+      <a className="back-link product-back-link" href={returnTarget.href}><Icon name="arrow-left" className="icon icon-small" /> {returnTarget.label}</a>
     </div>
   </section>;
 }
