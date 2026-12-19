@@ -19,7 +19,7 @@
           <div>
             <p class="eyebrow"><span class="eyebrow-line"></span> WhatsApp order request</p>
             <h2 id="order-title">Quick order</h2>
-            <p id="order-intro">Enter your phone number and choose pickup or delivery. WhatsApp will open with a draft for you to review and send.</p>
+            <p id="order-intro">Choose the quantity for each product, then enter your phone number and select pickup or delivery. WhatsApp will open with a draft for you to review and send.</p>
           </div>
           <button class="icon-btn order-dialog-close" type="button" data-close-order aria-label="Close order form">${icon("close")}</button>
         </header>
@@ -123,19 +123,59 @@
           <div class="order-item-summary">
             <div>
               <h4>${escapeHtml(product.name)}</h4>
-              <p>Quantity: ${Math.max(1, Number(item.quantity) || 1)}${options ? ` · ${escapeHtml(options)}` : ""}</p>
+              <p>${options ? escapeHtml(options) : "Set the quantity you’d like to request."}</p>
             </div>
             <span class="stock-badge ${escapeHtml(utils.stockClass(product))}">${escapeHtml(utils.stockLabel(product))}</span>
+          </div>
+          <div class="order-item-controls">
+            <label class="order-item-option" for="order-item-quantity-${index}">Quantity
+              <input class="input" id="order-item-quantity-${index}" name="quantity-${index}" type="number" min="1" step="1" inputmode="numeric" autocomplete="off" value="${Math.max(1, Number(item.quantity) || 1)}" data-order-quantity-index="${index}" required>
+            </label>
           </div>
         </article>
       `;
     }).join("");
   }
 
+  function handleQuantityInput(event) {
+    const input = event.target instanceof Element
+      ? event.target.closest("input[data-order-quantity-index]")
+      : null;
+    if (!(input instanceof HTMLInputElement)) return;
+    const index = Number.parseInt(input.dataset.orderQuantityIndex || "", 10);
+    const quantity = Number(input.value);
+    if (!Number.isInteger(index) || !orderItems[index] || !Number.isSafeInteger(quantity) || quantity < 1) return;
+    orderItems[index].quantity = quantity;
+  }
+
+  function handleQuantityChange(event) {
+    const input = event.target instanceof Element
+      ? event.target.closest("input[data-order-quantity-index]")
+      : null;
+    if (!(input instanceof HTMLInputElement)) return;
+    const index = Number.parseInt(input.dataset.orderQuantityIndex || "", 10);
+    if (!Number.isInteger(index) || !orderItems[index]) return;
+    const parsed = Math.floor(Number(input.value));
+    const quantity = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+    input.value = String(quantity);
+    orderItems[index].quantity = quantity;
+  }
+
+  if (rows) {
+    rows.addEventListener("input", handleQuantityInput);
+    rows.addEventListener("change", handleQuantityChange);
+  }
+
   function openOrder(trigger) {
     lastOrderTrigger = trigger;
     orderItems = selectedOrderItems(trigger);
     renderOrderSummary();
+    const intro = qs("#order-intro");
+    if (intro) {
+      intro.textContent = orderItems.length
+        ? "Choose a quantity for each product, then enter your phone number and select pickup or delivery. WhatsApp will open with a draft for you to review and send."
+        : "Enter your phone number and choose pickup or delivery. WhatsApp will open so you can describe what you need.";
+    }
     form.reset();
     if (status) {
       status.hidden = true;
