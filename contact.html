@@ -17,6 +17,7 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     var key = "rafna-theme-anchor-v1";
     var interval = 10000;
+    var mobileTheme = window.matchMedia("(max-width: 980px)");
     var anchor = 0;
     var current = "";
     try { anchor = Number(window.localStorage.getItem(key)) || 0; } catch (e) {}
@@ -25,6 +26,7 @@
       try { window.localStorage.setItem(key, String(anchor)); } catch (e) {}
     }
     function theme() {
+      if (mobileTheme.matches) return "classic";
       return Math.floor(Math.max(0, Date.now() - anchor) / interval) % 2 ? "forest" : "classic";
     }
     function apply(animate) {
@@ -44,6 +46,12 @@
     }
     apply(false);
     schedule();
+    function syncViewportTheme() {
+      current = "";
+      apply(false);
+    }
+    if (typeof mobileTheme.addEventListener === "function") mobileTheme.addEventListener("change", syncViewportTheme);
+    else mobileTheme.addListener(syncViewportTheme);
     window.addEventListener("storage", function (event) {
       if (event.key !== key || !event.newValue) return;
       var nextAnchor = Number(event.newValue);
@@ -146,12 +154,8 @@
       </div>
       <a class="mobile-link" href="index.html">Home</a>
       <a class="mobile-link" href="shop.html">Shop</a>
+      <a class="mobile-link" href="index.html#categories">Categories</a>
       <a class="mobile-link is-active" href="contact.html" aria-current="page">Contact</a>
-      <a class="mobile-link mobile-phone-link" data-business-phone href="tel:" aria-label="Call Rafna Investments"><span>Call </span><span data-business-phone-text></span></a>
-      <a class="btn btn-navy mobile-panel-cta" href="#" data-whatsapp="Hello Rafna Investments, I would like to enquire about your products.">
-        <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg>
-        Chat on WhatsApp
-      </a>
     </nav>
   </header>
 
@@ -242,7 +246,7 @@
           <img src="assets/brand/optimized/rafna-investments-logo-640.webp" alt="RAFNA Investments" width="640" height="319" loading="lazy" decoding="async">
         </picture>
         </a>
-        <p class="footer-description">Comfort you can feel. Quality you can trust. Serving Nairobi and homes across Kenya.</p>
+        <p class="footer-description">Comfort you can feel. Free delivery in Nairobi CBD; affordable delivery countrywide.</p>
       </div>
       <nav class="footer-links" aria-label="Footer navigation">
         <a href="index.html">Home</a>
@@ -252,6 +256,7 @@
       </nav>
       <address class="footer-contact-info" aria-label="Contact Rafna Investments">
         <a data-business-phone href="tel:" aria-label="Call Rafna Investments"><span class="footer-contact-label">Phone</span><span data-business-phone-text></span></a>
+        <a data-whatsapp="Hello Rafna Investments, I have a customer enquiry about products or delivery." href="#" aria-label="WhatsApp Rafna Investments"><span class="footer-contact-label">WhatsApp</span><span>Chat with us</span></a>
         <a data-business-email href="mailto:" aria-label="Email Rafna Investments"><span class="footer-contact-label">Email</span><span data-business-email-text></span></a>
         <a data-business-location href="#" target="_blank" rel="noopener noreferrer" aria-label="Get directions to Rafna Investments"><span class="footer-contact-label">Visit</span><span data-business-location-text></span><span class="footer-direction-label">Get directions</span></a>
       </address>
