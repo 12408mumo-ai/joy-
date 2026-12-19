@@ -33,19 +33,15 @@ VITE_SUPABASE_ANON_KEY
 
 The second variable may contain the project's anon key or newer publishable key. The client rejects known service-role/secret keys. Never put a service-role key in a `VITE_*` variable, source file, Git, or browser build. Set real values in local `.env.local` or the public site's deployment environment; `.env.local` is ignored by Git.
 
-## Schema coordination — required before database queries are enabled
+## Public catalogue integration
 
-This repository does not contain the separate admin application's confirmed schema, and its older `supabase/schema.sql` file is an **unverified proposal**, not evidence of the live project's tables. The Supabase connector is currently disabled in Arena, so the deployed project and relationships could not be inspected. The public integration therefore has a typed schema-adapter boundary in `src/catalog/schema-contract.ts`, deliberately left unconfigured rather than querying guessed tables or columns. Until the admin schema is confirmed, the customer catalogue shows a friendly connection/setup message instead of sample product data.
+The public read-only adapter in `src/catalog/rafna-schema-adapter.ts` uses the supplied RAFNA schema contract. It selects only these existing columns:
 
-Before implementing that adapter, obtain and verify from the admin application/project:
+- Categories: `id`, `name`, `slug`, `description`, `image_path`, `is_visible`, `is_featured`, `featured_order`, `display_order`.
+- Products: `id`, `title`, `slug`, `category_id`, `price`, `original_price`, `main_image_path`, `stock_quantity`, `stock_status`, `status`, `is_featured`, `featured_order`.
 
-- exact product and category table names, columns, types and foreign-key relationship;
-- the stable public product identifier (slug or ID) and how deleted/unpublished products are excluded;
-- the published-product predicate and public `SELECT` RLS policies;
-- exact price, description, image/gallery, sizes/variants, stock-status and category fields;
-- whether image values are full URLs or Storage object paths and the public-read policy for `product-images`;
-- the agreed stock-status values (`in-stock`, `out-of-stock`, `on-request`) and any category-visibility rules.
+It filters categories to `is_visible = true` and products to `status = 'published'`. It does not filter by stock quantity, so zero-stock products remain visible and retain the existing `in-stock`, `out-of-stock` and `on-request` behavior. Image paths are resolved through the existing public `product-images` Storage bucket. The adapter does not query unconfirmed description, gallery or option fields, and the browser uses only the anon/publishable key.
 
-Do not execute the unverified proposal SQL against the shared project. Do not create replacement tables or a new Supabase project. Once the actual contract is confirmed, implement the adapter in `src/catalog/schema-contract.ts`; it must query only published products, map confirmed fields to `src/catalog/types.ts`, and use the existing `product-images` bucket.
+The separate `supabase/schema.sql` file remains an **unverified proposal**. Do not execute it against the shared project, create replacement tables, or change security policies to work around frontend issues. Production Vercel environment values, live anonymous RLS access, Storage URL access and deployed-page behavior must still be verified against the existing project.
 
-The catalog store is designed for a bounded result (page size 50, maximum 200) and a short 45-second per-tab cache with focus/visibility revalidation. If the catalog outgrows that limit, extend the confirmed adapter with pagination or server-side filters. A realtime subscription can be added after the actual table and publication contract are known. Product details and orders remain customer-facing only; order requests continue to open a prefilled WhatsApp draft for the customer to review and send.
+The catalog store is designed for a bounded result (page size 50, maximum 200) and a short 45-second per-tab cache with focus/visibility revalidation. If the catalogue outgrows that limit, extend the adapter with pagination or server-side filters. Product details and orders remain customer-facing only; order requests continue to open a prefilled WhatsApp draft for the customer to review and send.

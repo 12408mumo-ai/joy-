@@ -142,20 +142,22 @@ export function getCatalogSnapshot(): CatalogSnapshot {
   return snapshot;
 }
 
-export async function loadPublicCatalog(force = false): Promise<PublicCatalog | null> {
-  if (!publicCatalogSchemaAdapter) {
-    if (snapshot.status !== "error" || snapshot.message !== "The public catalogue is being connected. Please try again shortly.") {
-      snapshot = {
-        status: "error",
-        catalog: snapshot.catalog,
-        message: "The public catalogue is being connected. Please try again shortly.",
-        refreshedAt: snapshot.refreshedAt
-      };
-      notify();
-    }
-    return null;
-  }
+export function catalogErrorMessage(error: unknown): string {
+  const failure = error && typeof error === "object" ? error as {
+    message?: unknown;
+    resource?: unknown;
+    code?: unknown;
+  } : {};
+  const detail = typeof failure.message === "string" && failure.message.trim()
+    ? failure.message.trim()
+    : "The request failed without an error message.";
+  const resource = typeof failure.resource === "string" ? failure.resource : "";
+  const code = typeof failure.code === "string" && failure.code ? ` (${failure.code})` : "";
+  const request = resource ? `The public ${resource} request failed${code}.` : "The public catalogue request failed.";
+  return `${request} ${detail}`;
+}
 
+export async function loadPublicCatalog(force = false): Promise<PublicCatalog | null> {
   if (request) return request;
   if (!force && snapshot.status === "ready" && Date.now() < expiresAt) {
     if (snapshot.catalog && !legacyCatalogPublished) publishLegacyCatalog(snapshot.catalog);
@@ -189,11 +191,11 @@ export async function loadPublicCatalog(force = false): Promise<PublicCatalog | 
       publishLegacyCatalog(catalog);
       notify();
       return catalog;
-    } catch {
+    } catch (error) {
       snapshot = {
         status: "error",
         catalog: snapshot.catalog,
-        message: "We’re having trouble loading the product catalogue. Please try again soon.",
+        message: catalogErrorMessage(error),
         refreshedAt: snapshot.refreshedAt
       };
       notify();
@@ -211,7 +213,6 @@ export async function findPublishedProduct(identifier: string): Promise<CatalogP
   if (!catalog) return null;
   const existing = catalog.products.find((product) => product.id === identifier);
   if (existing) return existing;
-  if (!publicCatalogSchemaAdapter) return null;
 
   const client = getSupabaseClient();
   const row = await publicCatalogSchemaAdapter.fetchPublishedProduct(client, identifier);

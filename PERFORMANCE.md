@@ -19,6 +19,6 @@ npm run build
 npm run preview
 ```
 
-The database adapter is intentionally unconfigured until the separate admin application's schema and the live Supabase project's public policies are verified. The connector is currently disabled, so no current live-query performance, image-storage or database measurements can be reported. Do not use the unverified `supabase/schema.sql` proposal against the shared project.
+The read-only adapter uses the supplied RAFNA schema and bounds reads to 50 products per page and 200 products total. Production Vercel environment values, live anonymous RLS behavior, Storage image access and deployed-page response times have not yet been verified. Do not use the unverified `supabase/schema.sql` proposal against the shared project.
 
-After schema approval, validate query limits/pagination, short-cache refresh behavior, public-only published-product access, image fallback and layouts at mobile/tablet/desktop widths before deployment. Do not claim Lighthouse scores or live database behavior without measuring the built storefront against the configured shared project.
+Validate query limits/pagination, short-cache refresh behavior, published-only product access, image fallback and layouts at mobile/tablet/desktop widths before deployment. Do not claim Lighthouse scores or live database performance without measuring the built storefront against the configured shared project.

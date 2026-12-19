@@ -8,18 +8,26 @@ export interface ProductSpec {
 export interface CatalogCategory {
   /** Stable public identifier supplied by the confirmed database adapter. */
   id: string;
+  slug?: string;
   name: string;
   description: string;
   imageUrl: string;
   published?: boolean;
+  featured?: boolean;
+  featuredOrder?: number | null;
+  displayOrder?: number | null;
 }
 
 export interface CatalogProduct {
   /** Stable public route identifier supplied by the confirmed database adapter. */
   id: string;
+  slug?: string;
   name: string;
   description: string;
   price: number;
+  originalPrice?: number | null;
+  stockQuantity?: number | null;
+  featuredOrder?: number | null;
   categoryId: string;
   categoryName: string;
   imageUrl: string;
